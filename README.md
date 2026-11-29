@@ -76,6 +76,13 @@ Word of mouth adds four more: the pub's customers do not wait, the crowd depends
 - `build.py`: joins the source into `index.html`, and builds the test page `tests/runner.html`. Run `python3 build.py`. It also sets `APP_VERSION`, the version recorded with every evaluation: raise it whenever the evaluation, its prompts or its rules change.
 - `tests/`: the performance tests: 59 test diagrams, the answer sheet listing their flaws, the test page and the marking. See `tests/README.md`.
 
+## Licence
+
+Copyright © 2026 Shahin Ashkiani.
+
+- **The code** (the game, the modelling canvas, the assessment and the test page: `index.html`, `build.py`, `pyproject.toml`, the files in `src/`, and the `.js`, `.html` and `.css` files in `tests/`) is licensed under the GNU Affero General Public License, version 3 or any later version (AGPL-3.0-or-later). See `LICENSE`. You may use, change and share it, provided that what you share stays under the same licence; if you run a changed version for others to use over a network, you must offer them its source code.
+- **Everything else** (the test diagrams in `tests/diagrams/` and `tests/hand/`, the answer sheet, and the documentation, including this README) is licensed under the Creative Commons Attribution-ShareAlike 4.0 International licence (CC BY-SA 4.0). See `LICENSE-CC-BY-SA-4.0.txt`. You may use, adapt and share it, crediting Beer Game Lab and Shahin Ashkiani, provided that adaptations are shared under the same licence.
+
 ## Reference
 
 Sterman, J. D. (1989). Modeling managerial behavior: Misperceptions of feedback in a dynamic decision making experiment. *Management Science*, 35(3), 321–339.
