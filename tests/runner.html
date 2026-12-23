@@ -93,7 +93,7 @@ details summary{cursor:pointer;margin-top:12px;font-weight:600}
   </section>
 </div>
 <script>
-const APP_VERSION = "2.2 (2026-12-15)";
+const APP_VERSION = "2.3 (2026-12-15)";
 /* Game engine. No drawing here: the same engine runs the player's retailer,
    the three simulated positions and the replay.
 
@@ -895,6 +895,8 @@ if (typeof module !== 'undefined') module.exports = LLM;
      diagram   the learner's diagram, as the canvas saves it
    The marking is given the diagram alone, not the learner's game: the assignment is the
    diagram, so the slides say how the game works, not what happened in the learner's weeks.
+   The wording call gets the same description of the game and the task as the reading call
+   (since 2.3), so it knows, among other things, that the game runs week by week.
    (gameRecordText below is kept for the end-of-game comment and the advisor.)
      prev      the previous submission's verdicts { M1: true, ... } or null
      progress  optional, called with a short message before each step
@@ -1068,7 +1070,8 @@ const Evaluate = (function () {
     r.kinds = Marking.kindNotes(d, mp.map);
     // the words (AI); the rules' own words if this fails
     say('Writing your feedback…');
-    r.requests.wording = Marking.base(factsText(r, prev)) + '\n\nWrite the slides now.';
+    r.requests.wording = 'HOW THE GAME WORKS\n' + o.key.game + '\n\nTHE TASK GIVEN TO THE LEARNER\n' + o.key.task + '\n\n' +
+      Marking.base(factsText(r, prev)) + '\n\nWrite the slides now.';
     const r2 = await LLM.completeJson(o.cfg, WORD_SYSTEM, r.requests.wording, SETTINGS.wording.maxTokens, { temperature: SETTINGS.wording.temperature });
     r.raw.wording = note('wording', r2);
     r.words = r2[1] ? null : r2[0];
@@ -1554,7 +1557,7 @@ const Score = (function () {
     if (results.game_text) {   // versions before 2.2 sent the learner's game to the wording
       L.push('', '## The game given to the wording', '', 'The same for every run, except where a run says otherwise (its wording request below shows what was sent).', '');
       fence(results.game_text).forEach(function (x) { L.push(x); });
-    } else L.push('', 'The wording is given the check\'s results only: no game record (app version 2.2 on).');
+    } else L.push('', (results.app_version && /^2\.2\b/.test(results.app_version) ? 'The wording is given the check\'s results only: no game record (app version 2.2).' : 'The wording is given how the game works, the task and the check\'s results: no game record (app version 2.3 on).'));
     L.push('');
     runs.forEach(function (r) {
       const k = K[r.id], d = diagrams[k.id], u = MK.unique(d), map = toInternal(u, r.reading || {}), q = r.requests || null, w = r.words || {};
@@ -1869,7 +1872,7 @@ const TEST_DATA = {"sheet": [{"id": 1, "label": "id 1", "file": "diagrams/id01_N
   /* a copy in this browser, in case the page is closed before the results are downloaded */
   let warned = false;
   function save() {
-    try { localStorage.setItem('bgl.testResults.v2.2', JSON.stringify(results)); if (warned) { warned = false; $('saveWarn').textContent = ''; } }
+    try { localStorage.setItem('bgl.testResults.v2.3', JSON.stringify(results)); if (warned) { warned = false; $('saveWarn').textContent = ''; } }
     catch (e) {   // the browser's copy is full: say so, the runs are still in the page
       if (!warned) { warned = true; $('saveWarn').textContent = 'The browser\'s copy of the results is full, so a closed page could no longer carry on. The runs are safe while this page is open: download the results (section 4) now and then.'; }
     }
@@ -1900,7 +1903,7 @@ const TEST_DATA = {"sheet": [{"id": 1, "label": "id 1", "file": "diagrams/id01_N
     $('loadKeyBtn').addEventListener('click', function () { $('keyFile').value = ''; $('keyFile').click(); });
     $('resFile').addEventListener('change', function () { readFile(this.files[0], function (o) {
       if (!o || o.format !== 'beer-game-lab-test-results') { $('status').textContent = 'That is not a results file from this page.'; return; }
-      if (/^(1\.|2\.[01]\b)/.test(String(o.app_version))) { $('status').textContent = 'Those results come from app version ' + o.app_version + ', whose test diagrams are not these, so its results cannot be marked here.'; return; }
+      if (/^(1\.|2\.[012]\b)/.test(String(o.app_version))) { $('status').textContent = 'Those results come from app version ' + o.app_version + ', whose test diagrams or prompts differ from these, so they cannot be continued here.'; return; }
       const have = {}; results.runs.forEach(function (r) { have[runKey(r.id, r.model, r.run, r.mode || 'classification')] = 1; });
       normalise(o.runs).forEach(function (r) { if (!have[runKey(r.id, r.model, r.run, r.mode || 'classification')]) results.runs.push(r); });
       const cr = results.classification_requests = results.classification_requests || {};
@@ -1915,7 +1918,7 @@ const TEST_DATA = {"sheet": [{"id": 1, "label": "id 1", "file": "diagrams/id01_N
       KEY = o; drawResults(); drawPlan(); $('status').textContent = 'Answer sheet loaded: ' + o.length + ' diagrams. The marks now use it.';
     }); });
     try {   // results left in this browser by a page that was closed
-      const old = JSON.parse(localStorage.getItem('bgl.testResults.v2.2') || 'null');
+      const old = JSON.parse(localStorage.getItem('bgl.testResults.v2.3') || 'null');
       if (old && old.runs && old.runs.length) { results = old; normalise(results.runs); results.runs.forEach(addLog); $('status').textContent = 'Results from an earlier session in this browser were restored: ' + old.runs.length + ' runs. Start continues with the rest.'; }
     } catch (e) {}
     drawResults(); drawPlan();

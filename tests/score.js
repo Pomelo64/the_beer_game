@@ -408,7 +408,7 @@ const Score = (function () {
     if (results.game_text) {   // versions before 2.2 sent the learner's game to the wording
       L.push('', '## The game given to the wording', '', 'The same for every run, except where a run says otherwise (its wording request below shows what was sent).', '');
       fence(results.game_text).forEach(function (x) { L.push(x); });
-    } else L.push('', 'The wording is given the check\'s results only: no game record (app version 2.2 on).');
+    } else L.push('', (results.app_version && /^2\.2\b/.test(results.app_version) ? 'The wording is given the check\'s results only: no game record (app version 2.2).' : 'The wording is given how the game works, the task and the check\'s results: no game record (app version 2.3 on).'));
     L.push('');
     runs.forEach(function (r) {
       const k = K[r.id], d = diagrams[k.id], u = MK.unique(d), map = toInternal(u, r.reading || {}), q = r.requests || null, w = r.words || {};

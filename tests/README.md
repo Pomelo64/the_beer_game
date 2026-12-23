@@ -8,7 +8,7 @@ Open `tests/runner.html` (on GitHub Pages: the app's address followed by `tests/
 
 1. **Models.** One row per model: provider, model, API key, number of runs, and the **assessment** (see below). API keys stay in the page's memory and go only to the provider. Leave the model blank for the provider's default in the app.
 2. **Diagrams.** All 58 run unless you narrow them down: tick a type of flaw, a designer, or both (a row with nothing ticked does not narrow), or type id numbers in **Only these**. Each box shows how many tests it would give. If Start is grey, the reason is shown under it.
-3. **Start.** Each diagram goes through `Evaluate.run`, the same evaluation a learner's submission gets, with the same prompts and rules. The wording is given the check's results only, not the learner's game: the marking judges the diagram alone (since app version 2.2).
+3. **Start.** Each diagram goes through `Evaluate.run`, the same evaluation a learner's submission gets, with the same prompts and rules. The wording is given how the game works, the task and the check's results, but not the learner's game: the marking judges the diagram alone (since app version 2.2; the game and the task were added in 2.3).
 4. **Results.** Download the results file (JSON), the report (Markdown), the transcripts (Markdown) and the explanations to rate (CSV). Nothing is downloaded on its own: press the buttons. They work as soon as one run has finished, so you can save the results so far at any time.
 
 **Rehearsal** needs no API key: it classifies every element exactly as the answer sheet says. Run it first to see a whole run and its report for free. It shows the best this design can do: every flaw the rules can see is flagged (TP), and nothing else (no FP).

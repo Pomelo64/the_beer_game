@@ -12,6 +12,8 @@
      diagram   the learner's diagram, as the canvas saves it
    The marking is given the diagram alone, not the learner's game: the assignment is the
    diagram, so the slides say how the game works, not what happened in the learner's weeks.
+   The wording call gets the same description of the game and the task as the reading call
+   (since 2.3), so it knows, among other things, that the game runs week by week.
    (gameRecordText below is kept for the end-of-game comment and the advisor.)
      prev      the previous submission's verdicts { M1: true, ... } or null
      progress  optional, called with a short message before each step
@@ -185,7 +187,8 @@ const Evaluate = (function () {
     r.kinds = Marking.kindNotes(d, mp.map);
     // the words (AI); the rules' own words if this fails
     say('Writing your feedback…');
-    r.requests.wording = Marking.base(factsText(r, prev)) + '\n\nWrite the slides now.';
+    r.requests.wording = 'HOW THE GAME WORKS\n' + o.key.game + '\n\nTHE TASK GIVEN TO THE LEARNER\n' + o.key.task + '\n\n' +
+      Marking.base(factsText(r, prev)) + '\n\nWrite the slides now.';
     const r2 = await LLM.completeJson(o.cfg, WORD_SYSTEM, r.requests.wording, SETTINGS.wording.maxTokens, { temperature: SETTINGS.wording.temperature });
     r.raw.wording = note('wording', r2);
     r.words = r2[1] ? null : r2[0];
