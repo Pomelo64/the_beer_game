@@ -169,7 +169,7 @@ const Model = (function () {
     const shown = Marking.shown;
     busy(true, 'mark');
     // the evaluation itself is shared with the test page (evaluate.js)
-    const ev = await Evaluate.run({ cfg: S.cfg, key: S.key, diagram: S.diagram, gameText: gameText(), prev: S.lastResult, progress: progress });
+    const ev = await Evaluate.run({ cfg: S.cfg, key: S.key, diagram: S.diagram, prev: S.lastResult, progress: progress });
     busy(false);
     const recorded = { app_version: APP_VERSION, settings: ev.settings, calls: ev.calls.map(function (c) { return { step: c.step, model: c.model, temperature: c.temperature, ms: c.ms, tokens: c.usage }; }) };
     if (ev.status === 'error') { showMarkMsg(esc(ev.error)); return; }

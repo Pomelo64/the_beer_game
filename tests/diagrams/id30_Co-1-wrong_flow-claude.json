@@ -19,11 +19,6 @@
    "label": "total cost",
    "x": 1520,
    "y": 560
-  },
-  {
-   "label": "cases at the door",
-   "x": 700,
-   "y": 470
   }
  ],
  "auxiliaries": [
@@ -123,13 +118,13 @@
   {
    "label": "orders placed",
    "from": "cloud",
-   "to": "cases on order",
+   "to": "inventory",
    "from_xy": [
     80,
     330
    ],
    "to_xy": [
-    380,
+    700,
     330
    ],
    "valve_xy": [
@@ -140,14 +135,14 @@
   {
    "label": "arrivals",
    "from": "cases on order",
-   "to": "cases at the door",
+   "to": "inventory",
    "from_xy": [
     380,
     330
    ],
    "to_xy": [
     700,
-    470
+    330
    ],
    "valve_xy": [
     540,

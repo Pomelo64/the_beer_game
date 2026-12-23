@@ -21,9 +21,9 @@
    "y": 568
   },
   {
-   "label": "orders received",
-   "x": 702,
-   "y": 91
+   "label": "served customers",
+   "x": 1260,
+   "y": 82
   }
  ],
  "auxiliaries": [
@@ -66,11 +66,6 @@
   },
   {
    "label": "cloud",
-   "x": 1280,
-   "y": 80
-  },
-  {
-   "label": "cloud",
    "x": 80,
    "y": 330
   },
@@ -87,36 +82,19 @@
  ],
  "flows": [
   {
-   "label": "order assessment rate",
-   "from": "orders received",
+   "label": "customer order rate",
+   "from": "cloud",
    "to": "waiting customer orders",
    "from_xy": [
-    702,
-    91
+    480,
+    80
    ],
    "to_xy": [
     880,
     80
    ],
    "valve_xy": [
-    791,
-    90
-   ]
-  },
-  {
-   "label": "customer order fulfillment rate",
-   "from": "waiting customer orders",
-   "to": "cloud",
-   "from_xy": [
-    880,
-    80
-   ],
-   "to_xy": [
-    1280,
-    80
-   ],
-   "valve_xy": [
-    1080,
+    680,
     80
    ]
   },
@@ -189,24 +167,36 @@
    ]
   },
   {
-   "label": "customer order rate",
-   "from": "cloud",
-   "to": "orders received",
+   "label": "customer order fulfillment rate",
+   "from": "waiting customer orders",
+   "to": "served customers",
    "from_xy": [
-    480,
+    880,
     80
    ],
    "to_xy": [
-    702,
-    91
+    1260,
+    82
    ],
    "valve_xy": [
-    582,
-    83
+    1062,
+    80
    ]
   }
  ],
  "connectors": [
+  {
+   "from": "inventory",
+   "to": "customer order fulfillment rate"
+  },
+  {
+   "from": "order decision",
+   "to": "orders placed"
+  },
+  {
+   "from": "customer order schedule",
+   "to": "customer order rate"
+  },
   {
    "from": "holding cost per case",
    "to": "cost per week"
@@ -242,18 +232,6 @@
   {
    "from": "waiting customer orders",
    "to": "customer order fulfillment rate"
-  },
-  {
-   "from": "inventory",
-   "to": "customer order fulfillment rate"
-  },
-  {
-   "from": "order decision",
-   "to": "orders placed"
-  },
-  {
-   "from": "customer order schedule",
-   "to": "customer order rate"
   }
  ],
  "junctions": []

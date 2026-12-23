@@ -186,6 +186,10 @@
  ],
  "connectors": [
   {
+   "from": "customer demand",
+   "to": "incoming orders"
+  },
+  {
    "from": "order decision",
    "to": "orders placed"
   },
@@ -215,10 +219,6 @@
   },
   {
    "from": "inventory",
-   "to": "cost per week"
-  },
-  {
-   "from": "backlog",
    "to": "cost per week"
   },
   {

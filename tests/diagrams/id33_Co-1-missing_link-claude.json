@@ -206,12 +206,12 @@
    "to": "arrivals"
   },
   {
-   "from": "backlog",
+   "from": "inventory",
    "to": "shipments"
   },
   {
-   "from": "shipments",
-   "to": "orders filled"
+   "from": "backlog",
+   "to": "shipments"
   },
   {
    "from": "inventory",

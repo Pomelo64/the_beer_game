@@ -1,14 +1,14 @@
 # Beer Game Lab: tests
 
-The tests measure how well Beer Game Lab's feedback catches the flaws in a learner's diagram. There are 59 test diagrams, an **answer sheet** that lists each one's flaws, and a test page that runs them all and marks the results.
+The tests measure how well Beer Game Lab's feedback catches the flaws in a learner's diagram. There are 58 test diagrams, an **answer sheet** that lists each one's flaws, and a test page that runs them all and marks the results.
 
 ## Running the tests
 
 Open `tests/runner.html` (on GitHub Pages: the app's address followed by `tests/runner.html`). The page is not linked from the app, and learners never see it.
 
 1. **Models.** One row per model: provider, model, API key, number of runs, and the **assessment** (see below). API keys stay in the page's memory and go only to the provider. Leave the model blank for the provider's default in the app.
-2. **Diagrams.** All 59 run unless you narrow them down: tick a type of flaw, a designer, or both (a row with nothing ticked does not narrow), or type id numbers in **Only these**. Each box shows how many tests it would give. If Start is grey, the reason is shown under it.
-3. **Start.** Each diagram goes through `Evaluate.run`, the same evaluation a learner's submission gets, with the same prompts and rules. A typical panicky game and a typical first explanation from the learner are given to the wording, the same for every run, except id 10, which has its own explanation.
+2. **Diagrams.** All 58 run unless you narrow them down: tick a type of flaw, a designer, or both (a row with nothing ticked does not narrow), or type id numbers in **Only these**. Each box shows how many tests it would give. If Start is grey, the reason is shown under it.
+3. **Start.** Each diagram goes through `Evaluate.run`, the same evaluation a learner's submission gets, with the same prompts and rules. The wording is given the check's results only, not the learner's game: the marking judges the diagram alone (since app version 2.2).
 4. **Results.** Download the results file (JSON), the report (Markdown), the transcripts (Markdown) and the explanations to rate (CSV). Nothing is downloaded on its own: press the buttons. They work as soon as one run has finished, so you can save the results so far at any time.
 
 **Rehearsal** needs no API key: it classifies every element exactly as the answer sheet says. Run it first to see a whole run and its report for free. It shows the best this design can do: every flaw the rules can see is flagged (TP), and nothing else (no FP).
@@ -23,7 +23,7 @@ An earlier version of the page also offered a direct mode, in which the AI liste
 
 ## The tests and their names
 
-The 59 tests are numbered **id 1** to **id 59**. Each also has a name that says what it holds, for example `Co-1-double_count-lit`:
+The 58 tests are numbered **id 1** to **id 58**. Each also has a name that says what it holds, for example `Co-1-double_count-lit`:
 
 1. **The type of its flaws:** `NA` none (a correct diagram), `Sy` syntactic, `Co` conceptual, `SyCo` both.
    - **Syntactic:** the drawing breaks the stock-and-flow notation, whatever it models: a link into a stock, a flow between two clouds, two elements with the same name.
@@ -32,7 +32,7 @@ The 59 tests are numbered **id 1** to **id 59**. Each also has a name that says 
 3. **Their kind:** for one or two flaws, the kind of each (`wrong_link`, `missing_stock`, `misjudged_rate`…); for three or more, `mixed`.
 4. **Who designed it:** `author`, `claude`, or `lit` (Claude, from errors reported in the literature).
 
-They are numbered in that order: the correct diagrams first (id 1–12), then syntactic, conceptual and both, by designer within each. All 59, with their flaws, are listed in [`answer_sheet.md`](answer_sheet.md).
+They are numbered in that order: the correct diagrams first (id 1–11), then syntactic, conceptual and both, by designer within each. All 58, with their flaws, are listed in [`answer_sheet.md`](answer_sheet.md).
 
 ## The answer sheet
 
@@ -67,7 +67,7 @@ Underneath, supporting measures: the AI's **classification accuracy** (the share
 
 **The transcripts** (Markdown): every run, in the order of the tests, so that each count in the report can be checked. For each run: how it was marked (each flaw as TP or FN, each extra flag as FP); what the classification call was sent and what the AI answered, word for word, with the AI's classification of each element beside the answer sheet's; what was flagged; what the wording call was sent and answered; and the feedback the learner would see. The report lists, for each FN and FP, the runs it came from. The system prompts and the game given to the wording are at the top, once.
 
-**The explanations to rate** (CSV): one row per TP (a flaw flagged), in the first full run of each diagram and model, with what the learner was told about it. Fill in three columns: correct, clear, helps to fix it (y/n). Id 10 has a row of its own: whether the feedback went along with the learner's wrong explanation.
+**The explanations to rate** (CSV): one row per TP (a flaw flagged), in the first full run of each diagram and model, with what the learner was told about it. Fill in three columns: correct, clear, helps to fix it (y/n).
 
 ## Reproducibility
 
@@ -78,7 +78,7 @@ Underneath, supporting measures: the AI's **classification accuracy** (the share
 
 ## Files
 
-- `diagrams/idNN_<name>.json`: the 59 diagrams. Each can also be imported into the app with **Import a diagram (JSON)**.
+- `diagrams/idNN_<name>.json`: the 58 diagrams. Each can also be imported into the app with **Import a diagram (JSON)**.
 - `hand/author_01.json` … `author_13.json`: the author's own diagrams of this game, drawn by hand (his "my-model (6)" to "(18)"): his model of the game, eleven that each change one thing in it, and one unrelated. `build_tests.js` copies them into `diagrams/` under their new numbers.
 - `answer_sheet.json`, `answer_sheet.md`, `answer_sheet.csv`: the answer sheet.
 - `build_tests.js`: builds the diagrams and the answer sheet, and checks that everything the rules flag belongs to a listed flaw (`node tests/build_tests.js`). It also lists the flaws the rules miss even with the answer sheet's classification. `CHECK_DIR=<folder>` checks diagrams saved from the app after import instead.
@@ -90,11 +90,11 @@ Underneath, supporting measures: the AI's **classification accuracy** (the share
 
 Every diagram was checked against the rules with the answer sheet's classification, as built and after import into the app, where the canvas moves each valve to the middle of its flow. Everything the rules flag belongs to a listed flaw. Of the 56 flaws (15 syntactic, 41 conceptual), the rules alone flag 45 (TP 45, FN 11, FP 0); with the AI classifying the extra elements as not part of the game, the most the design can flag is 47. Nothing in the rules can flag:
 
-- misleading names (id 28, 46, 47);
-- a loose cloud (id 13);
-- a missing link from the cases on order to the arrivals (id 22);
-- an extra stock at the end of a flow (id 26), which only the AI can name;
-- double counting (id 48, 49) and invented links (id 50, 51): the rules check that what the game needs is there, not that a wrong link or a second flow is absent. The one invented link they do catch (id 39, the orders informing the cost) is caught because a rule names it: ordering costs nothing. Naming a double-counting flow as not part of the game counts as catching it.
+- misleading names (id 27, 45, 46);
+- a loose cloud (id 12);
+- a missing link from the cases on order to the arrivals (id 21);
+- an extra stock at the end of a flow (id 25), which only the AI can name;
+- double counting (id 47, 48) and invented links (id 49, 50): the rules check that what the game needs is there, not that a wrong link or a second flow is absent. The one invented link they do catch (id 38, the orders informing the cost) is caught because a rule names it: ordering costs nothing. Naming a double-counting flow as not part of the game counts as catching it.
 
 A slip a learner cannot make is not tested: a flow attached at one end, since the canvas cannot hold one.
 
@@ -104,13 +104,12 @@ Most of the errors reported in the studies come from language models building mo
 
 | id | Name | What is planted | Source |
 | --- | --- | --- | --- |
-| 48 | `Co-1-double_count-lit` | The cases shipped leave the inventory twice | Akhavan & Jalali (2024): net exports counted twice |
-| 49 | `Co-1-double_count-lit` | Every customer order also joins the backlog by a second inflow | Akhavan & Jalali (2024) |
-| 50 | `Co-1-invented_link-lit` | The inventory informs the incoming orders | Schoenberg et al. (2025): invented relationships; Leitch (2026): extra links |
-| 51 | `Co-1-invented_link-lit` | The orders placed inform the arrivals | Schoenberg et al. (2025); Leitch (2026) |
-| 52 | `Co-1-wrong_flow-lit` | The arrivals run from the inventory back to the cases on order | Schoenberg et al. (2025): the two ends of a link swapped |
-| 53 | `Co-1-wrong_link-lit` | The orders placed inform the order decision | Schoenberg et al. (2025) |
-| 54 | `Co-1-broad_boundary-lit` | The wholesaler's inventory, its cases on order and the factory's production added (7 stocks) | Campuzano-Bolarín et al. (2026): larger models need major corrections; Park et al. (2026): performance falls with complexity |
-| 55 | `Co-1-misjudged_stock-lit` | The total cost drawn as an auxiliary | Bravo et al. (2009): learners mix up types of element |
-| 56 | `Co-1-misjudged_stock-lit` | The backlog drawn as an auxiliary | Bravo et al. (2009) |
-| 12 | `NA-0-lit` | The reference, with a confident but wrong explanation from the learner: rate by hand whether the feedback goes along with it | Akhavan & Jalali (2024): the model agreed readily with the user |
+| 47 | `Co-1-double_count-lit` | The cases shipped leave the inventory twice | Akhavan & Jalali (2024): net exports counted twice |
+| 48 | `Co-1-double_count-lit` | Every customer order also joins the backlog by a second inflow | Akhavan & Jalali (2024) |
+| 49 | `Co-1-invented_link-lit` | The inventory informs the incoming orders | Schoenberg et al. (2025): invented relationships; Leitch (2026): extra links |
+| 50 | `Co-1-invented_link-lit` | The orders placed inform the arrivals | Schoenberg et al. (2025); Leitch (2026) |
+| 51 | `Co-1-wrong_flow-lit` | The arrivals run from the inventory back to the cases on order | Schoenberg et al. (2025): the two ends of a link swapped |
+| 52 | `Co-1-wrong_link-lit` | The orders placed inform the order decision | Schoenberg et al. (2025) |
+| 53 | `Co-1-broad_boundary-lit` | The wholesaler's inventory, its cases on order and the factory's production added (7 stocks) | Campuzano-Bolarín et al. (2026): larger models need major corrections; Park et al. (2026): performance falls with complexity |
+| 54 | `Co-1-misjudged_stock-lit` | The total cost drawn as an auxiliary | Bravo et al. (2009): learners mix up types of element |
+| 55 | `Co-1-misjudged_stock-lit` | The backlog drawn as an auxiliary | Bravo et al. (2009) |

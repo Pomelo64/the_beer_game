@@ -1,7 +1,7 @@
 {
  "stocks": [
   {
-   "label": "inventory",
+   "label": "backlog",
    "x": 880,
    "y": 80
   },
@@ -11,7 +11,7 @@
    "y": 330
   },
   {
-   "label": "backlog",
+   "label": "inventory",
    "x": 700,
    "y": 330
   },
@@ -84,7 +84,7 @@
   {
    "label": "incoming orders",
    "from": "cloud",
-   "to": "inventory",
+   "to": "backlog",
    "from_xy": [
     480,
     80
@@ -99,8 +99,8 @@
    ]
   },
   {
-   "label": "orders filled",
-   "from": "inventory",
+   "label": "orders closed",
+   "from": "backlog",
    "to": "cloud",
    "from_xy": [
     880,
@@ -135,7 +135,7 @@
   {
    "label": "arrivals",
    "from": "cases on order",
-   "to": "backlog",
+   "to": "inventory",
    "from_xy": [
     380,
     330
@@ -150,8 +150,8 @@
    ]
   },
   {
-   "label": "shipments",
-   "from": "backlog",
+   "label": "orders filled",
+   "from": "inventory",
    "to": "cloud",
    "from_xy": [
     700,
@@ -206,23 +206,23 @@
    "to": "arrivals"
   },
   {
-   "from": "backlog",
-   "to": "shipments"
-  },
-  {
    "from": "inventory",
-   "to": "shipments"
-  },
-  {
-   "from": "shipments",
    "to": "orders filled"
   },
   {
    "from": "backlog",
-   "to": "cost per week"
+   "to": "orders filled"
+  },
+  {
+   "from": "orders filled",
+   "to": "orders closed"
   },
   {
    "from": "inventory",
+   "to": "cost per week"
+  },
+  {
+   "from": "backlog",
    "to": "cost per week"
   },
   {

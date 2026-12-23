@@ -81,8 +81,8 @@
   },
   {
    "label": "cloud",
-   "x": 1010,
-   "y": 440
+   "x": 880,
+   "y": 220
   }
  ],
  "flows": [
@@ -189,20 +189,20 @@
    ]
   },
   {
-   "label": "cases sold",
-   "from": "inventory",
-   "to": "cloud",
+   "label": "orders joining the backlog",
+   "from": "cloud",
+   "to": "backlog",
    "from_xy": [
-    700,
-    330
+    880,
+    220
    ],
    "to_xy": [
-    1010,
-    440
+    880,
+    80
    ],
    "valve_xy": [
-    855,
-    385
+    880,
+    150
    ]
   }
  ],
@@ -256,12 +256,8 @@
    "to": "cost per week"
   },
   {
-   "from": "orders filled",
-   "to": "cases sold"
-  },
-  {
-   "from": "inventory",
-   "to": "cases sold"
+   "from": "customer demand",
+   "to": "orders joining the backlog"
   }
  ],
  "junctions": []

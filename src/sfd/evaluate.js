@@ -6,11 +6,13 @@
    (the wording call). The wording cannot change a verdict; if it fails, the rules' own
    words are used.
 
-   Evaluate.run({ cfg, key, diagram, gameText, prev, progress }) -> Promise<result>
+   Evaluate.run({ cfg, key, diagram, prev, progress }) -> Promise<result>
      cfg       the AI settings { provider, key, model }
      key       the answer key (KEYS.plain): its game description and task
      diagram   the learner's diagram, as the canvas saves it
-     gameText  the learner's game record, as text for the wording call
+   The marking is given the diagram alone, not the learner's game: the assignment is the
+   diagram, so the slides say how the game works, not what happened in the learner's weeks.
+   (gameRecordText below is kept for the end-of-game comment and the advisor.)
      prev      the previous submission's verdicts { M1: true, ... } or null
      progress  optional, called with a short message before each step
    result.status: 'done' | 'unread' (an element was left unread twice: no verdicts) | 'error'.
@@ -32,9 +34,8 @@ const Evaluate = (function () {
   const WORD_SYSTEM = [
     'You write the feedback slides a beginner sees after their stock-and-flow diagram of the retailer in a one-player Beer Game has been checked. The verdicts come from fixed rules and are final: never contradict them, add problems, or call something fine that the rules say does not work.',
     'Voice: warm, encouraging and explanatory, in plain English for a beginner. Praise only what the rules confirm, and name it specifically. Frame each problem as the next thing to understand. Never use the word "wrong". Be honest about how far the learner is.',
-    'Give hints, not answers: do not tell them which link or flow to add. You may use their own game weeks as evidence ("in week 9, 30 cases were on your backlog").',
-    'If their game record includes what they wrote at the end of the game, use one sentence of "wrap" to connect it to their diagram: what of their own explanation the diagram already shows, and what it does not show yet, going only by the verdicts.',
-    'Reply ONLY with JSON, no markdown fences: {"headline": "<one sentence>", "overall": "<2-4 sentences>", "slides": {"<mechanism id>": "<2-3 sentences: what the game does, where they met it in their own weeks if helpful, ending with the hint question>"}, "wrap": "<1-2 sentences: the single most useful next step>"}'
+    'Give hints, not answers: do not tell them which link or flow to add. Say what the game does in general terms. You are not given the learner\'s game, so never cite weeks or numbers from it.',
+    'Reply ONLY with JSON, no markdown fences: {"headline": "<one sentence>", "overall": "<2-4 sentences>", "slides": {"<mechanism id>": "<2-3 sentences: what the game does, ending with the hint question>"}, "wrap": "<1-2 sentences: the single most useful next step>"}'
   ].join('\n');
 
   /* The diagram as the reading call sees it: every stock, flow and auxiliary gets a
@@ -184,7 +185,7 @@ const Evaluate = (function () {
     r.kinds = Marking.kindNotes(d, mp.map);
     // the words (AI); the rules' own words if this fails
     say('Writing your feedback…');
-    r.requests.wording = Marking.base(factsText(r, prev)) + '\n\n' + (o.gameText || '') + '\n\nWrite the slides now.';
+    r.requests.wording = Marking.base(factsText(r, prev)) + '\n\nWrite the slides now.';
     const r2 = await LLM.completeJson(o.cfg, WORD_SYSTEM, r.requests.wording, SETTINGS.wording.maxTokens, { temperature: SETTINGS.wording.temperature });
     r.raw.wording = note('wording', r2);
     r.words = r2[1] ? null : r2[0];

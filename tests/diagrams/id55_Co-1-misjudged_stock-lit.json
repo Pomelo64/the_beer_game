@@ -1,11 +1,6 @@
 {
  "stocks": [
   {
-   "label": "backlog",
-   "x": 880,
-   "y": 80
-  },
-  {
    "label": "cases on order",
    "x": 380,
    "y": 330
@@ -14,6 +9,11 @@
    "label": "inventory",
    "x": 700,
    "y": 330
+  },
+  {
+   "label": "total cost",
+   "x": 1520,
+   "y": 560
   }
  ],
  "auxiliaries": [
@@ -48,9 +48,9 @@
    "y": 710
   },
   {
-   "label": "total cost",
-   "x": 1420,
-   "y": 560
+   "label": "backlog",
+   "x": 880,
+   "y": 200
   }
  ],
  "clouds": [
@@ -73,13 +73,28 @@
    "label": "cloud",
    "x": 1010,
    "y": 330
+  },
+  {
+   "label": "cloud",
+   "x": 1100,
+   "y": 560
+  },
+  {
+   "label": "cloud",
+   "x": 880,
+   "y": 80
+  },
+  {
+   "label": "cloud",
+   "x": 960,
+   "y": 80
   }
  ],
  "flows": [
   {
    "label": "incoming orders",
    "from": "cloud",
-   "to": "backlog",
+   "to": "cloud",
    "from_xy": [
     480,
     80
@@ -95,10 +110,10 @@
   },
   {
    "label": "orders filled",
-   "from": "backlog",
+   "from": "cloud",
    "to": "cloud",
    "from_xy": [
-    880,
+    960,
     80
    ],
    "to_xy": [
@@ -160,6 +175,23 @@
     855,
     330
    ]
+  },
+  {
+   "label": "cost per week",
+   "from": "cloud",
+   "to": "total cost",
+   "from_xy": [
+    1100,
+    560
+   ],
+   "to_xy": [
+    1520,
+    560
+   ],
+   "valve_xy": [
+    1310,
+    560
+   ]
   }
  ],
  "connectors": [
@@ -188,28 +220,32 @@
    "to": "shipments"
   },
   {
-   "from": "backlog",
-   "to": "shipments"
-  },
-  {
    "from": "shipments",
    "to": "orders filled"
   },
   {
    "from": "inventory",
-   "to": "total cost"
-  },
-  {
-   "from": "backlog",
-   "to": "total cost"
+   "to": "cost per week"
   },
   {
    "from": "holding cost per case",
-   "to": "total cost"
+   "to": "cost per week"
   },
   {
    "from": "backlog cost per case",
-   "to": "total cost"
+   "to": "cost per week"
+  },
+  {
+   "from": "incoming orders",
+   "to": "backlog"
+  },
+  {
+   "from": "backlog",
+   "to": "shipments"
+  },
+  {
+   "from": "backlog",
+   "to": "cost per week"
   }
  ],
  "junctions": []

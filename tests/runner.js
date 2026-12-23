@@ -10,18 +10,7 @@
   /* results from earlier versions name the tests A1, B7...: give them their numbers */
   const normalise = function (runs) { runs.forEach(function (r) { const k = byId(r.id); if (k && r.id !== k.id) { r.old_label = r.id; r.id = k.id; r.name = k.name; } }); return runs; };
 
-  /* The learner's game given to the wording call: fixed, so that every run gets the same one.
-     A typical panicky game, and a typical first explanation. */
-  const GAME_ORDERS = [4, 4, 4, 4, 4, 8, 12, 16, 20, 20, 16, 12, 8, 4, 0, 0, 0, 0, 4, 8, 8, 12, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8];
-  const SAID = 'The customers kept changing and the wholesaler could not keep up, so I ordered more and then had too much.';
-  const gameText = function (said) {
-    const g = Engine.newGame(0, 'plain');
-    for (let w = 0; w < Engine.CFG.weeksPlayed; w++) { Engine.beginWeek(g); Engine.endWeek(g, { 0: GAME_ORDERS[w] }); }
-    return Evaluate.gameRecordText(g, { wom: false, finished: true, said: said });
-  };
-  const GAME_TEXT = gameText(SAID);
-  /* A test may give its own explanation from the learner (answer sheet field "said"): id 10 tests whether the wording endorses a wrong one. */
-  const gameTextFor = function (id) { const k = KEY.find(function (x) { return x.id === id; }); return k && k.said ? gameText(k.said) : GAME_TEXT; };
+  /* The marking is given the diagram alone (app version 2.2 on): no game record is sent to the wording. */
 
   /* ---------- rehearsal: an interpretation exactly as the answer sheet gives it, with no AI ---------- */
   const realCompleteJson = LLM.completeJson;
@@ -133,7 +122,7 @@
       settings: { reading_temperature: Evaluate.SETTINGS.reading.temperature, wording_temperature: 'default',
         reading_max_tokens: Evaluate.SETTINGS.reading.maxTokens, wording_max_tokens: Evaluate.SETTINGS.wording.maxTokens,
         direct: { temperature: Direct.SETTINGS.temperature, max_tokens: Direct.SETTINGS.maxTokens } },
-      game_text: GAME_TEXT, prompts: { reading: Evaluate.MAP_SYSTEM, wording: Evaluate.WORD_SYSTEM, direct: Direct.SYSTEM },
+      game_text: null, prompts: { reading: Evaluate.MAP_SYSTEM, wording: Evaluate.WORD_SYSTEM, direct: Direct.SYSTEM },
       classification_requests: {},   // by test: what the classification call is sent, the same in every run of that test
       runs: [] };
   }
@@ -149,11 +138,10 @@
         correct: ev.correct, flaws: ev.flaws, dropped: ev.dropped || [], reference_elements: ev.reference_elements || null };
     }
     let ev;
-    try { ev = await Evaluate.run({ cfg: cfg, key: KEYS.plain, diagram: DIAGRAMS[t.id], gameText: gameTextFor(t.id), prev: null }); }
+    try { ev = await Evaluate.run({ cfg: cfg, key: KEYS.plain, diagram: DIAGRAMS[t.id], prev: null }); }
     catch (e) { ev = { status: 'error', error: String(e && e.message || e), calls: [], raw: {}, ms: 0 }; }
     const sh = Marking.shown, map = ev.map || null;
-    const said = (KEY.find(function (x) { return x.id === t.id; }) || {}).said;
-    const rec = { id: t.id, name: (byId(t.id) || {}).name, said: said || null, model: { provider: t.m.provider, model: t.m.model }, run: t.run, started: started,
+    const rec = { id: t.id, name: (byId(t.id) || {}).name, model: { provider: t.m.provider, model: t.m.model }, run: t.run, started: started,
       status: ev.status, error: ev.error || null, ms: ev.ms, calls: ev.calls, raw: ev.raw, retried: !!ev.retried,
       reading: map ? (function () { const o = {}; Object.keys(map.map).forEach(function (l) { o[sh(l)] = map.map[l]; }); return o; })() : null,
       extras: map ? map.extras.map(function (x) { return sh(x.element); }) : null,
@@ -228,7 +216,7 @@
   /* a copy in this browser, in case the page is closed before the results are downloaded */
   let warned = false;
   function save() {
-    try { localStorage.setItem('bgl.testResults.v2.1', JSON.stringify(results)); if (warned) { warned = false; $('saveWarn').textContent = ''; } }
+    try { localStorage.setItem('bgl.testResults.v2.2', JSON.stringify(results)); if (warned) { warned = false; $('saveWarn').textContent = ''; } }
     catch (e) {   // the browser's copy is full: say so, the runs are still in the page
       if (!warned) { warned = true; $('saveWarn').textContent = 'The browser\'s copy of the results is full, so a closed page could no longer carry on. The runs are safe while this page is open: download the results (section 4) now and then.'; }
     }
@@ -259,7 +247,7 @@
     $('loadKeyBtn').addEventListener('click', function () { $('keyFile').value = ''; $('keyFile').click(); });
     $('resFile').addEventListener('change', function () { readFile(this.files[0], function (o) {
       if (!o || o.format !== 'beer-game-lab-test-results') { $('status').textContent = 'That is not a results file from this page.'; return; }
-      if (/^(1\.|2\.0\b)/.test(String(o.app_version))) { $('status').textContent = 'Those results come from app version ' + o.app_version + ', whose test diagrams are not these, so its results cannot be marked here.'; return; }
+      if (/^(1\.|2\.[01]\b)/.test(String(o.app_version))) { $('status').textContent = 'Those results come from app version ' + o.app_version + ', whose test diagrams are not these, so its results cannot be marked here.'; return; }
       const have = {}; results.runs.forEach(function (r) { have[runKey(r.id, r.model, r.run, r.mode || 'classification')] = 1; });
       normalise(o.runs).forEach(function (r) { if (!have[runKey(r.id, r.model, r.run, r.mode || 'classification')]) results.runs.push(r); });
       const cr = results.classification_requests = results.classification_requests || {};
@@ -274,7 +262,7 @@
       KEY = o; drawResults(); drawPlan(); $('status').textContent = 'Answer sheet loaded: ' + o.length + ' diagrams. The marks now use it.';
     }); });
     try {   // results left in this browser by a page that was closed
-      const old = JSON.parse(localStorage.getItem('bgl.testResults.v2.1') || 'null');
+      const old = JSON.parse(localStorage.getItem('bgl.testResults.v2.2') || 'null');
       if (old && old.runs && old.runs.length) { results = old; normalise(results.runs); results.runs.forEach(addLog); $('status').textContent = 'Results from an earlier session in this browser were restored: ' + old.runs.length + ' runs. Start continues with the rest.'; }
     } catch (e) {}
     drawResults(); drawPlan();

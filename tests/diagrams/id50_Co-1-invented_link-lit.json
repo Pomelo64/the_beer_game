@@ -234,8 +234,8 @@
    "to": "cost per week"
   },
   {
-   "from": "inventory",
-   "to": "incoming orders"
+   "from": "orders placed",
+   "to": "arrivals"
   }
  ],
  "junctions": []

@@ -103,7 +103,7 @@ The word-of-mouth game, hidden for now, changes the retailer's customers: they d
 - `index.html`: the whole app in one file. This is all GitHub Pages needs.
 - `src/`: the source (`engine.js` for the rules, `ui.js` for the screen, `style.css`, `body.html`) and `test_engine.js`.
 - `build.py`: joins the source into `index.html`, and builds the test page `tests/runner.html`. Run `python3 build.py`. It also sets `APP_VERSION`, the version recorded with every evaluation: raise it whenever the evaluation, its prompts or its rules change.
-- `tests/`: the performance tests: 59 test diagrams, the answer sheet listing their flaws, the test page and the marking. See `tests/README.md`.
+- `tests/`: the performance tests: 58 test diagrams, the answer sheet listing their flaws, the test page and the marking. See `tests/README.md`.
 
 ## Licence
 

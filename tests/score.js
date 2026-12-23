@@ -405,8 +405,10 @@ const Score = (function () {
     fence((results.prompts || {}).reading).forEach(function (x) { L.push(x); });
     L.push('', '**Wording**', ''); fence((results.prompts || {}).wording).forEach(function (x) { L.push(x); });
     if ((results.prompts || {}).direct) { L.push('', '**Direct assessment** (the second mode, for testing only)', ''); fence(results.prompts.direct).forEach(function (x) { L.push(x); }); }
-    L.push('', '## The game given to the wording', '', 'The same for every run, except where a run says otherwise (its wording request below shows what was sent).', '');
-    fence(results.game_text).forEach(function (x) { L.push(x); });
+    if (results.game_text) {   // versions before 2.2 sent the learner's game to the wording
+      L.push('', '## The game given to the wording', '', 'The same for every run, except where a run says otherwise (its wording request below shows what was sent).', '');
+      fence(results.game_text).forEach(function (x) { L.push(x); });
+    } else L.push('', 'The wording is given the check\'s results only: no game record (app version 2.2 on).');
     L.push('');
     runs.forEach(function (r) {
       const k = K[r.id], d = diagrams[k.id], u = MK.unique(d), map = toInternal(u, r.reading || {}), q = r.requests || null, w = r.words || {};
