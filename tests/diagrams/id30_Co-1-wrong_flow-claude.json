@@ -1,279 +1,242 @@
 {
  "stocks": [
   {
-   "label": "pub customers",
-   "x": 364,
-   "y": 38
+   "label": "backlog",
+   "x": 880,
+   "y": 80
   },
   {
-   "label": "waiting to serve",
-   "x": 569,
-   "y": 227
+   "label": "cases on order",
+   "x": 380,
+   "y": 330
   },
   {
-   "label": "pub cellar",
-   "x": 647,
-   "y": 344
+   "label": "inventory",
+   "x": 700,
+   "y": 330
   },
   {
-   "label": "cost",
-   "x": 981,
-   "y": 489
+   "label": "total cost",
+   "x": 1520,
+   "y": 560
   },
   {
-   "label": "registered order",
-   "x": 364,
-   "y": 344
-  },
-  {
-   "label": "kegs at the door",
-   "x": 506,
+   "label": "cases at the door",
+   "x": 700,
    "y": 470
   }
  ],
  "auxiliaries": [
   {
-   "label": "arrival plan by week",
-   "x": -10,
-   "y": 340
+   "label": "customer demand",
+   "x": 680,
+   "y": -50
   },
   {
-   "label": "wholesaler provision capacity",
-   "x": 364,
-   "y": 596
+   "label": "order decision",
+   "x": 230,
+   "y": 460
   },
   {
-   "label": "player decision",
-   "x": 151,
-   "y": 435
+   "label": "wholesaler's capacity",
+   "x": 540,
+   "y": 460
+  },
+  {
+   "label": "delivery delay",
+   "x": 540,
+   "y": 200
+  },
+  {
+   "label": "holding cost per case",
+   "x": 1200,
+   "y": 710
+  },
+  {
+   "label": "backlog cost per case",
+   "x": 1420,
+   "y": 710
   }
  ],
  "clouds": [
   {
    "label": "cloud",
-   "x": 36,
-   "y": 38
+   "x": 480,
+   "y": 80
   },
   {
    "label": "cloud",
-   "x": 876,
-   "y": 31
+   "x": 1280,
+   "y": 80
   },
   {
    "label": "cloud",
-   "x": 602,
-   "y": 484
+   "x": 80,
+   "y": 330
   },
   {
    "label": "cloud",
-   "x": 993,
-   "y": 342
+   "x": 1010,
+   "y": 330
   },
   {
    "label": "cloud",
-   "x": 967,
-   "y": 219
-  },
-  {
-   "label": "cloud",
-   "x": 107,
-   "y": 348
+   "x": 1100,
+   "y": 560
   }
  ],
  "flows": [
   {
-   "label": "coming in rate",
+   "label": "incoming orders",
    "from": "cloud",
-   "to": "pub customers",
+   "to": "backlog",
    "from_xy": [
-    36,
-    38
+    480,
+    80
    ],
    "to_xy": [
-    364,
-    38
+    880,
+    80
    ],
    "valve_xy": [
-    207,
-    42
+    680,
+    80
    ]
   },
   {
-   "label": "serving rate",
-   "from": "pub customers",
+   "label": "orders filled",
+   "from": "backlog",
    "to": "cloud",
    "from_xy": [
-    364,
-    38
+    880,
+    80
    ],
    "to_xy": [
-    876,
-    31
+    1280,
+    80
    ],
    "valve_xy": [
-    623,
-    39
+    1080,
+    80
    ]
   },
   {
-   "label": "failed-to-serve rate",
-   "from": "pub customers",
-   "to": "waiting to serve",
-   "from_xy": [
-    364,
-    38
-   ],
-   "to_xy": [
-    569,
-    227
-   ],
-   "valve_xy": [
-    364,
-    230
-   ]
-  },
-  {
-   "label": "cost rate",
+   "label": "orders placed",
    "from": "cloud",
-   "to": "cost",
+   "to": "cases on order",
    "from_xy": [
-    602,
-    484
+    80,
+    330
    ],
    "to_xy": [
-    981,
-    489
+    380,
+    330
    ],
    "valve_xy": [
-    770,
-    486
+    230,
+    330
    ]
   },
   {
-   "label": "consumption rate",
-   "from": "pub cellar",
-   "to": "cloud",
+   "label": "arrivals",
+   "from": "cases on order",
+   "to": "cases at the door",
    "from_xy": [
-    647,
-    344
+    380,
+    330
    ],
    "to_xy": [
-    993,
-    342
-   ],
-   "valve_xy": [
-    867,
-    341
-   ]
-  },
-  {
-   "label": "catch up rate",
-   "from": "waiting to serve",
-   "to": "cloud",
-   "from_xy": [
-    569,
-    227
-   ],
-   "to_xy": [
-    967,
-    219
-   ],
-   "valve_xy": [
-    807,
-    223
-   ]
-  },
-  {
-   "label": "beer arrival rate",
-   "from": "registered order",
-   "to": "kegs at the door",
-   "from_xy": [
-    364,
-    344
-   ],
-   "to_xy": [
-    506,
+    700,
     470
    ],
    "valve_xy": [
-    506,
-    344
+    540,
+    330
    ]
   },
   {
-   "label": "order rate",
-   "from": "cloud",
-   "to": "registered order",
+   "label": "shipments",
+   "from": "inventory",
+   "to": "cloud",
    "from_xy": [
-    107,
-    348
+    700,
+    330
    ],
    "to_xy": [
-    364,
-    344
+    1010,
+    330
    ],
    "valve_xy": [
-    221,
-    346
+    855,
+    330
+   ]
+  },
+  {
+   "label": "cost per week",
+   "from": "cloud",
+   "to": "total cost",
+   "from_xy": [
+    1100,
+    560
+   ],
+   "to_xy": [
+    1520,
+    560
+   ],
+   "valve_xy": [
+    1310,
+    560
    ]
   }
  ],
  "connectors": [
   {
-   "from": "arrival plan by week",
-   "to": "coming in rate"
+   "from": "customer demand",
+   "to": "incoming orders"
   },
   {
-   "from": "pub cellar",
-   "to": "cost rate"
+   "from": "order decision",
+   "to": "orders placed"
   },
   {
-   "from": "waiting to serve",
-   "to": "cost rate"
+   "from": "wholesaler's capacity",
+   "to": "arrivals"
   },
   {
-   "from": "pub customers",
-   "to": "serving rate"
+   "from": "cases on order",
+   "to": "arrivals"
   },
   {
-   "from": "pub cellar",
-   "to": "serving rate"
+   "from": "delivery delay",
+   "to": "arrivals"
   },
   {
-   "from": "pub customers",
-   "to": "failed-to-serve rate"
+   "from": "inventory",
+   "to": "shipments"
   },
   {
-   "from": "serving rate",
-   "to": "failed-to-serve rate"
+   "from": "backlog",
+   "to": "shipments"
   },
   {
-   "from": "serving rate",
-   "to": "consumption rate"
+   "from": "shipments",
+   "to": "orders filled"
   },
   {
-   "from": "catch up rate",
-   "to": "consumption rate"
+   "from": "inventory",
+   "to": "cost per week"
   },
   {
-   "from": "pub cellar",
-   "to": "catch up rate"
+   "from": "backlog",
+   "to": "cost per week"
   },
   {
-   "from": "player decision",
-   "to": "order rate"
+   "from": "holding cost per case",
+   "to": "cost per week"
   },
   {
-   "from": "wholesaler provision capacity",
-   "to": "beer arrival rate"
-  },
-  {
-   "from": "registered order",
-   "to": "beer arrival rate"
-  },
-  {
-   "from": "waiting to serve",
-   "to": "catch up rate"
+   "from": "backlog cost per case",
+   "to": "cost per week"
   }
  ],
  "junctions": []

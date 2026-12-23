@@ -9,18 +9,18 @@ for (let w = 0; w < 20; w++) { const r = E.beginWeek(g); r.pos.forEach(p => { as
 g = E.newGame(0);
 for (let w = 0; w < 30; w++) { const r = E.beginWeek(g); E.endWeek(g, {}); r.pos.forEach((p,i) => assert.equal(p.order, 4, 'pos '+i+' wk '+r.week+' ordered '+p.order)); }
 E.CFG.demand = d;
-// 3. Delay: an extra order by the pub in week 1 arrives in week 4 (three weeks later).
+// 3. Delay: an extra order by the retailer in week 1 arrives in week 4 (three weeks later).
 g = E.newGame(0); E.CFG.demand = () => 4; let arr = [];
 for (let w = 1; w <= 8; w++) { const r = E.beginWeek(g); arr.push(r.pos[0].arrived); E.endWeek(g, {0: w===1?10:4, 1:4,2:4,3:4}); }
-console.log('pub arrivals by week (extra 6 ordered in wk1, wholesaler has 12 in stock):', arr.join(' '));
+console.log('retailer arrivals by week (extra 6 ordered in wk1, wholesaler has 12 in stock):', arr.join(' '));
 assert.equal(arr[3], 10);
-// brewery: extra brew in week 1 is ready in week 4
+// factory: extra production in week 1 is ready in week 4
 g = E.newGame(0); arr = [];
 for (let w = 1; w <= 8; w++) { const r = E.beginWeek(g); arr.push(r.pos[3].arrived); E.endWeek(g, {0:4,1:4,2:4, 3: w===1?10:4}); }
-console.log('brewery arrivals by week (extra 6 brewed in wk1):', arr.join(' '));
+console.log('factory arrivals by week (extra 6 produced in wk1):', arr.join(' '));
 assert.equal(arr[3], 10);
 E.CFG.demand = d;
-// 4. Kegs are conserved along the chain.
+// 4. Cases are conserved along the chain.
 g = E.newGame(0); let brewed = 0, sold = 0;
 const total = () => g.pos.reduce((s,p)=>s+p.stock+p.inbound[0]+p.inbound[1],0);
 const start = total();
@@ -32,8 +32,8 @@ g.log.forEach(r => r.pos.forEach((p,i)=>{ if(p.order!=null) peak[i]=Math.max(pea
 console.log('peak order   ', E.CFG.names.map((n,i)=>n+' '+peak[i]).join(' | '));
 console.log('net stock min', minNet.join(' '), ' max', maxNet.join(' '));
 console.log('costs        ', g.pos.map(p=>p.cost).join(' '), ' total', g.pos.reduce((s,p)=>s+p.cost,0));
-console.log('pub orders   ', g.log.map(r=>r.pos[0].order).join(' '));
-console.log('brewery brews', g.log.map(r=>r.pos[3].order).join(' '));
+console.log('retailer orders', g.log.map(r=>r.pos[0].order).join(' '));
+console.log('factory orders ', g.log.map(r=>r.pos[3].order).join(' '));
 // 6. The benchmark: its orders give its cost, with nobody ever waiting.
 { const b = E.newGame(0); for (let w = 0; w < E.CFG.weeksPlayed; w++) { E.beginWeek(b); E.endWeek(b, { 0: E.CFG.best.orders[w] }); }
   assert.equal(b.pos[0].cost, E.CFG.best.cost); assert.ok(b.log.every(r => r.pos[0].owed === 0));

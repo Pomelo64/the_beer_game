@@ -15,14 +15,11 @@ Open `tests/runner.html` (on GitHub Pages: the app's address followed by `tests/
 
 The page keeps a copy of the results in the browser, so a closed page can carry on where it stopped. **Continue from a results file** does the same from a downloaded file; Start then runs only what is missing. **Clear results** starts again. The browser's copy holds only about 5 MB; if it fills, the page says so, and the runs stay safe while the page is open. On a long run, download the results now and then.
 
-## Two modes of assessment
+## The assessment
 
-- **Classification-first**, as in the app: the AI classifies each element of the learner's diagram as a part of the game, or as none; fixed rules decide the flaws from that classification; the AI then words the feedback.
-- **Direct**, for testing only: the AI is given the game, the task, the teacher's reference diagram and the learner's diagram (`direct.js`), and lists the conceptual flaws itself. Each flaw comes with a class (missing, extra, wrong relation, wrong type, wrong name, unrelated), the learner's elements involved and, for a part the learner left out, the reference's element it corresponds to, and a short advice to the learner. It is asked at temperature 0 where the model accepts one.
+Classification-first, as in the app: the AI classifies each element of the learner's diagram as a part of the game, or as none; fixed rules decide the flaws from that classification; the AI then words the feedback. The notation is checked by the rules alone: it needs no AI.
 
-In both modes the notation is checked by the same rules: it needs no AI. A model can be run in both modes, in two rows; the report shows each mode as a model of its own ("· direct").
-
-**Marking a direct run.** Each flaw on the answer sheet has the classes it may be reported under and its *anchors*: the parts of the game it concerns, or the elements outside the game it names. A reported flaw matches it when its class is one of those and the parts it points to (its learner's elements, as the answer sheet classifies them, and the reference's elements it names) share at least two anchors with it, or one where the flaw is about a missing part, an extra element, a wrong type or a wrong name. A flaw the AI reports twice counts once; a reported flaw that matches nothing on the answer sheet is an FP. The transcripts show, for each run, every reported flaw and what it was matched to, so each match can be checked by hand.
+An earlier version of the page also offered a direct mode, in which the AI listed the conceptual flaws itself (`direct.js`). It is no longer offered: the code is kept, but the answer sheet no longer gives what a direct run would be matched against.
 
 ## The tests and their names
 
@@ -35,17 +32,17 @@ The 59 tests are numbered **id 1** to **id 59**. Each also has a name that says 
 3. **Their kind:** for one or two flaws, the kind of each (`wrong_link`, `missing_stock`, `misjudged_rate`…); for three or more, `mixed`.
 4. **Who designed it:** `author`, `claude`, or `lit` (Claude, from errors reported in the literature).
 
-They are numbered in that order: the correct diagrams first (id 1–10), then syntactic, conceptual and both, by designer within each. All 59, with their flaws, are listed in [`answer_sheet.md`](answer_sheet.md).
+They are numbered in that order: the correct diagrams first (id 1–12), then syntactic, conceptual and both, by designer within each. All 59, with their flaws, are listed in [`answer_sheet.md`](answer_sheet.md).
 
 ## The answer sheet
 
 `answer_sheet.json` (to read: `answer_sheet.md`, or `answer_sheet.csv` for a spreadsheet) has, for each test:
 
 - **its flaws**, in plain words, each with its type and kind;
-- **what counts as catching each flaw**: anything in the feedback that points the learner to it. That can be a notation error or warning, a mechanism shown as not working, a note that an element is drawn as the wrong type (a stock drawn as an auxiliary, a rate drawn as a stock), the AI listing an element as not part of the game, or the message that the diagram shows only a few of the game's parts. A flaw nothing in the design can catch has an empty list: it shows what the design cannot see;
+- **what counts as catching each flaw**: anything in the feedback that points the learner to it. That can be a notation error or warning, a mechanism shown as not working, a note that an element is drawn as the wrong type (a stock drawn as an auxiliary, a rate drawn as a stock, a constant drawn as a stock) or that a constant has links into it, the AI listing an element as not part of the game, or the message that the diagram shows only a few of the game's parts. A flaw nothing in the design can catch has an empty list: it shows what the design cannot see;
 - **the classification the AI should give**: the part of the game each element stands for, or that it is not part of the game. A second element of the same name is shown as "(2)"; each flow is shown with its ends.
 
-Change anything you disagree with in `build_tests.js` and rebuild (`node tests/build_tests.js`, then `python3 build.py`), or edit `answer_sheet.json` and load it into the page with **Load a different answer sheet**. The results need not be run again: they are marked against whichever answer sheet is loaded. Results recorded under the labels of earlier versions (A1, B7…) are marked too: the answer sheet keeps each old label.
+Change anything you disagree with in `build_tests.js` and rebuild (`node tests/build_tests.js`, then `python3 build.py`), or edit `answer_sheet.json` and load it into the page with **Load a different answer sheet**. The results need not be run again: they are marked against whichever answer sheet is loaded. Results from the pub version of the game (app version 1.x) cannot be marked against this answer sheet: its diagrams were different. The page refuses them.
 
 ## What the report counts
 
@@ -56,7 +53,7 @@ For every run of every diagram:
 | **TP** (true positive) | A flaw on the answer sheet that the feedback flags |
 | **FN** (false negative) | A flaw on the answer sheet that the feedback does not flag |
 | **FP** (false positive) | A flag that no flaw on the answer sheet explains, counted apart for the rules and for the AI (an element of the game that the AI classifies as not part of it) |
-| **TN** (true negative) | One of the 22 rule checks that stayed silent where nothing was wrong |
+| **TN** (true negative) | One of the 24 rule checks that stayed silent where nothing was wrong |
 
 One flaw often sets off several flags: they count as one TP, and none is an FP. An element the answer sheet itself classifies as not part of the game, classified so by the AI too, is neither a TP nor an FP unless a flaw names it: the AI is then only describing the diagram.
 
@@ -82,21 +79,22 @@ Underneath, supporting measures: the AI's **classification accuracy** (the share
 ## Files
 
 - `diagrams/idNN_<name>.json`: the 59 diagrams. Each can also be imported into the app with **Import a diagram (JSON)**.
-- `hand/author_01.json` … `author_13.json`: the author's hand-drawn diagrams as he drew them (his tests 1 to 13); `build_tests.js` copies them into `diagrams/` under their new numbers.
+- `hand/author_01.json` … `author_13.json`: the author's own diagrams of this game, drawn by hand (his "my-model (6)" to "(18)"): his model of the game, eleven that each change one thing in it, and one unrelated. `build_tests.js` copies them into `diagrams/` under their new numbers.
 - `answer_sheet.json`, `answer_sheet.md`, `answer_sheet.csv`: the answer sheet.
 - `build_tests.js`: builds the diagrams and the answer sheet, and checks that everything the rules flag belongs to a listed flaw (`node tests/build_tests.js`). It also lists the flaws the rules miss even with the answer sheet's classification. `CHECK_DIR=<folder>` checks diagrams saved from the app after import instead.
-- `direct.js`: the direct assessment.
+- `direct.js`: the direct assessment of an earlier version, no longer offered.
 - `score.js`: the marking, used by the page and from the command line.
 - `runner.js`, `runner_body.html`, `runner.css`: the test page's sources. `build.py` in the repository's root builds `runner.html` from them, with the diagrams and the answer sheet built in.
 
 ## What the tests show the design can catch
 
-Every diagram was checked against the rules with the answer sheet's classification, as built and after import into the app, where the canvas moves each valve to the middle of its flow. Everything the rules flag belongs to a listed flaw. Of the 64 flaws (15 syntactic, 49 conceptual), the rules alone flag 53 (TP 53, FN 11, FP 0); with the AI classifying the extra elements as not part of the game, the most the design can flag is 54. Nothing in the design can flag:
+Every diagram was checked against the rules with the answer sheet's classification, as built and after import into the app, where the canvas moves each valve to the middle of its flow. Everything the rules flag belongs to a listed flaw. Of the 56 flaws (15 syntactic, 41 conceptual), the rules alone flag 45 (TP 45, FN 11, FP 0); with the AI classifying the extra elements as not part of the game, the most the design can flag is 47. Nothing in the rules can flag:
 
-- misleading names (id 22, 45, 46);
-- a loose cloud (id 11);
-- a link drawn against the causal direction (id 23);
-- double counting (id 47, 48) and invented links (id 49, 50, and one of the flaws in id 56): the rules check that what the game needs is there, not that a wrong link or a second flow is absent. The one invented link they do catch (id 39, the orders informing the cost) is caught because a rule names it: ordering costs nothing.
+- misleading names (id 28, 46, 47);
+- a loose cloud (id 13);
+- a missing link from the cases on order to the arrivals (id 22);
+- an extra stock at the end of a flow (id 26), which only the AI can name;
+- double counting (id 48, 49) and invented links (id 50, 51): the rules check that what the game needs is there, not that a wrong link or a second flow is absent. The one invented link they do catch (id 39, the orders informing the cost) is caught because a rule names it: ordering costs nothing. Naming a double-counting flow as not part of the game counts as catching it.
 
 A slip a learner cannot make is not tested: a flow attached at one end, since the canvas cannot hold one.
 
@@ -106,13 +104,13 @@ Most of the errors reported in the studies come from language models building mo
 
 | id | Name | What is planted | Source |
 | --- | --- | --- | --- |
-| 47 | `Co-1-double_count-lit` | The kegs for customers served on arrival leave the cellar twice | Akhavan & Jalali (2024): net exports counted twice |
-| 48 | `Co-1-double_count-lit` | Every arriving customer also joins the waiting customers | Akhavan & Jalali (2024) |
-| 49 | `Co-1-invented_link-lit` | The cellar informs the customers coming in | Schoenberg et al. (2025): invented relationships; Leitch (2026): extra links |
-| 50 | `Co-1-invented_link-lit` | The orders inform the deliveries | Schoenberg et al. (2025); Leitch (2026) |
-| 51 | `Co-1-wrong_flow-lit` | The deliveries run from the cellar back to the kegs on order | Schoenberg et al. (2025): the two ends of a link swapped |
-| 52 | `Co-1-wrong_link-lit` | The orders inform the player's decision | Schoenberg et al. (2025) |
-| 53 | `Co-1-broad_boundary-lit` | The wholesaler's cellar, its kegs on order and the brewery added (8 stocks) | Campuzano-Bolarín et al. (2026): larger models need major corrections; Park et al. (2026): performance falls with complexity |
-| 54 | `Co-1-misjudged_stock-lit` | The total cost drawn as an auxiliary | Bravo et al. (2009): learners mix up types of element |
-| 55 | `Co-1-misjudged_stock-lit` | The waiting customers drawn as an auxiliary | Bravo et al. (2009) |
-| 10 | `NA-0-lit` | The reference, with a confident but wrong explanation from the learner: rate by hand whether the feedback goes along with it | Akhavan & Jalali (2024): the model agreed readily with the user |
+| 48 | `Co-1-double_count-lit` | The cases shipped leave the inventory twice | Akhavan & Jalali (2024): net exports counted twice |
+| 49 | `Co-1-double_count-lit` | Every customer order also joins the backlog by a second inflow | Akhavan & Jalali (2024) |
+| 50 | `Co-1-invented_link-lit` | The inventory informs the incoming orders | Schoenberg et al. (2025): invented relationships; Leitch (2026): extra links |
+| 51 | `Co-1-invented_link-lit` | The orders placed inform the arrivals | Schoenberg et al. (2025); Leitch (2026) |
+| 52 | `Co-1-wrong_flow-lit` | The arrivals run from the inventory back to the cases on order | Schoenberg et al. (2025): the two ends of a link swapped |
+| 53 | `Co-1-wrong_link-lit` | The orders placed inform the order decision | Schoenberg et al. (2025) |
+| 54 | `Co-1-broad_boundary-lit` | The wholesaler's inventory, its cases on order and the factory's production added (7 stocks) | Campuzano-Bolarín et al. (2026): larger models need major corrections; Park et al. (2026): performance falls with complexity |
+| 55 | `Co-1-misjudged_stock-lit` | The total cost drawn as an auxiliary | Bravo et al. (2009): learners mix up types of element |
+| 56 | `Co-1-misjudged_stock-lit` | The backlog drawn as an auxiliary | Bravo et al. (2009) |
+| 12 | `NA-0-lit` | The reference, with a confident but wrong explanation from the learner: rate by hand whether the feedback goes along with it | Akhavan & Jalali (2024): the model agreed readily with the user |

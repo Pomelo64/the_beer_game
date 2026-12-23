@@ -1,4 +1,4 @@
-/* Game engine. No drawing here: the same engine runs the player's pub,
+/* Game engine. No drawing here: the same engine runs the player's retailer,
    the three simulated positions and the replay.
 
    The supply chain is that of the Beer Game as described in Sterman (1989),
@@ -7,20 +7,23 @@
 
    Two scenarios share this engine.
 
-   'plain' (the default) follows that game, with two changes:
-   (1) units renamed: case -> keg, factory -> brewery, retailer -> pub;
-   (2) the order delay is removed. An order reaches the supplier at once and is
-       acted on in the following week, so delivery takes three weeks from
-       ordering (it took four). The brewing delay is unchanged.
-   Customer demand steps once, from 4 to 8 a week, and the score is cost.
+   'plain' (the default) follows that game, with Sterman's names (retailer,
+   wholesaler, distributor, factory; cases), and one change:
+   (1) the order (mailing) delay is removed. An order reaches the supplier at once
+       and is acted on in the following week, so delivery takes three weeks from
+       ordering (it took four). The production delay is unchanged.
+   Customer demand steps once, from 4 to 8 cases a week, and the score is cost.
+   One player plays the retailer; the other three positions follow the rule.
 
-   'wom' (word of mouth) adds four more changes:
-   (3) the pub's customers do not wait. One who cannot be served leaves;
+   'wom' (word of mouth) is hidden from the app for now; its code is kept.
+
+   'wom' adds four more changes:
+   (3) the retailer's customers do not wait. One who cannot be served leaves;
    (4) the number of customers depends on how the pub served them. It falls
        with each customer turned away. After a week in which everyone was
        served it rises: by one customer a week while it is below its starting
        level, and by a percentage above that;
-   (5) the pub's cellar has a limit. Kegs that do not fit are sent back;
+   (5) the retailer's inventory has a limit. Cases that do not fit are sent back;
    (6) there is no money. The score is the number of customers served.
    The numbers behind (4) and (5) are design choices of this game, not
    estimates from any source. They are all in CFG below. */
@@ -29,25 +32,25 @@ const Engine = (function () {
     weeksPlayed: 36,          // the game is stopped here
     weeksAnnounced: 50,       // what the player is told
     startStock: 12,
-    startFlow: 4,             // kegs in each delay slot and on each order slip
+    startFlow: 4,             // cases in each delay slot and on each order slip
     // --- plain scenario ---
-    holdCost: 0.5,            // per keg in stock, per week
-    backlogCost: 1.0,         // per keg owed, per week
+    holdCost: 0.5,            // per case in inventory, per week
+    backlogCost: 1.0,         // per case on backlog, per week
     demand: function (week) { return week < 5 ? 4 : 8; },   // one step, in week 5
-    // The lowest cost found for the pub, with hindsight (knowing every week's customers), by a
-    // computer search over the pub's orders in this engine, the other three positions playing by
+    // The lowest cost found for the retailer, with hindsight (knowing every week's customers), by a
+    // computer search over the retailer's orders in this engine, the other three positions playing by
     // the rule. £18 of it is fixed: the first three weeks' deliveries were ordered before the game.
     // The search started from 44 order plans and reached £31 to £35; test_engine.js replays these orders.
     best: { cost: 31, orders: [2, 5, 7, 5, 5, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8] },
     // --- word-of-mouth scenario: design choices of this game ---
-    cellar: 20,               // most kegs the pub's cellar can hold
+    cellar: 20,               // most cases the retailer can hold (wom only)
     crowdStart: 4,            // customers a week at the start
     crowdGrowth: 0.08,        // growth of the crowd after a week in which everyone was served, from crowdStart up
     crowdReturn: 1,           // below crowdStart, customers who come back after such a week
     putOff: 2,                // customers who stay away for each customer turned away
     crowdFloor: 1,            // the crowd never falls below this
     // ------------------------------------
-    names: ['Pub', 'Wholesaler', 'Distributor', 'Brewery'],
+    names: ['Retailer', 'Wholesaler', 'Distributor', 'Factory'],
     // Ordering rule of the simulated positions: mean estimates over 44 players
     // (Sterman 1989, Table 4). S' is set per position so that the chain starts
     // in balance; the paper's mean is 17.
@@ -77,8 +80,9 @@ const Engine = (function () {
   }
 
   /* A week up to the ordering decision: deliveries arrive, each position
-     reads the order its customer placed last week and sends what it can,
-     the crowd reacts to how it was served, and the brewery starts brewing. */
+     reads the order its customer placed last week (the retailer: this week's
+     customer orders) and ships what it can, oldest orders first; the rest stays
+     on backlog. The crowd reacts (wom only), and the factory starts production. */
   function beginWeek(g) {
     g.week += 1;
     const P = g.pos, wom = g.mode === 'wom';
@@ -88,7 +92,7 @@ const Engine = (function () {
     for (let i = 0; i < 4; i++) {
       const p = P[i];
       let a = p.inbound[0]; back[i] = 0;
-      if (wom && i === 0) {                       // the pub's cellar takes only what fits
+      if (wom && i === 0) {                       // the retailer takes only what fits
         const room = Math.max(0, CFG.cellar - p.stock);
         if (a > room) { back[i] = a - room; a = room; }
       }
@@ -101,10 +105,10 @@ const Engine = (function () {
     for (let i = 0; i < 4; i++) {
       const p = P[i];
       const asked = i === 0 ? came : P[i - 1].placed;
-      const leave = wom && i === 0;               // in 'wom' the pub's customers do not wait
+      const leave = wom && i === 0;               // in 'wom' the retailer's customers do not wait
       const want = p.owed + asked;
       const sent = Math.min(p.stock, want);
-      const turned = leave ? want - sent : 0;     // customers who leave without a keg
+      const turned = leave ? want - sent : 0;     // customers who leave without a case
       p.stock -= sent;
       p.owed = leave ? 0 : want - sent;
       if (i > 0) P[i - 1].inbound[1] += sent;
@@ -126,7 +130,7 @@ const Engine = (function () {
     }
     me.served = g.served; me.turnedAll = g.turned; me.wasted = g.wasted;
 
-    P[3].inbound[1] = P[3].placed;   // the brewery starts brewing what it decided last week
+    P[3].inbound[1] = P[3].placed;   // the factory starts producing what it decided last week
     for (let i = 0; i < 4; i++) rec.pos[i].way = [P[i].inbound[0], P[i].inbound[1]];
     g.log.push(rec);
     return rec;

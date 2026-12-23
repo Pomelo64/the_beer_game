@@ -1,5 +1,4 @@
-/* Marking a learner's stock-and-flow diagram of the supply game, in three layers
-   (see the spec "Marking the supply-game diagram: rules, concepts and mechanisms"):
+/* Marking a learner's stock-and-flow diagram of the retailer in the Beer Game, in three layers:
 
    1. notation(d)          rules of the notation, checked by code
    2. (the AI)             maps each of the learner's elements to concepts
@@ -14,24 +13,22 @@
    map = { "<learner element label>": ["C1", ...], ... } */
 const Marking = (function () {
   const CONCEPTS = [
-    { id: 'C1', name: 'the cellar', kind: 'stock', what: 'kegs on hand in the pub\'s cellar', names: ['inventory', 'stock', 'kegs in stock'] },
-    { id: 'C2', name: 'kegs on order', kind: 'stock', what: 'kegs ordered but not yet arrived, including any the wholesaler holds on back order; may be drawn as several stocks in a row', names: ['supply line', 'on order', 'in transit', 'back order', 'registered order'] },
-    { id: 'C3', name: 'waiting customers', kind: 'stock', what: 'customers (kegs) owed: customers who could not be served and are waiting', names: ['backlog', 'customers waiting', 'kegs owed', 'waiting to serve'] },
+    { id: 'C1', name: 'inventory', kind: 'stock', what: 'cases on hand at the retailer', names: ['stock', 'cases in stock', 'store inventory'] },
+    { id: 'C2', name: 'cases on order', kind: 'stock', what: 'cases ordered but not yet arrived, including any the wholesaler holds on back order; may be drawn as several stocks in a row', names: ['supply line', 'on order', 'in transit', 'back order with the wholesaler'] },
+    { id: 'C3', name: 'backlog', kind: 'stock', what: 'customer orders received and not yet filled: customers waiting for their cases', names: ['unfilled orders', 'customers waiting', 'cases owed', 'order backlog'] },
     { id: 'C4', name: 'total cost', kind: 'stock', what: 'the cost added up so far', names: ['cost', 'cost so far', 'cumulative cost'] },
-    { id: 'C5', name: 'customers this week', kind: 'stock', what: 'the customers in the pub this week, before they are served or left waiting (may be left out)', names: ['pub customers', 'customers in the pub'] },
-    { id: 'C6', name: 'orders', kind: 'flow', what: 'the pub\'s orders: the flow that fills the kegs on order', names: ['order rate', 'ordering', 'orders placed'] },
-    { id: 'C7', name: 'deliveries', kind: 'flow', what: 'kegs arriving: the flow from the kegs on order into the cellar (or between stocks of a chain of kegs on order)', names: ['arrivals', 'receiving', 'beer arrival rate', 'dispatch'] },
-    { id: 'C8', name: 'customers arriving', kind: 'flow', what: 'customers coming in each week', names: ['coming in rate', 'new customers', 'demand'] },
-    { id: 'C9', name: 'serving on arrival', kind: 'flow', what: 'customers served in the week they arrive', names: ['serving rate', 'sales', 'customers served'] },
-    { id: 'C10', name: 'failing to serve', kind: 'flow', what: 'customers not served, moving into the waiting customers', names: ['failed-to-serve rate', 'shortfall', 'unserved'] },
-    { id: 'C11', name: 'catching up', kind: 'flow', what: 'waiting customers served later: the flow that empties the waiting customers', names: ['catch up rate', 'backlog served', 'orders filled'] },
-    { id: 'C12', name: 'kegs leaving the cellar', kind: 'flow', what: 'kegs going out of the cellar to customers', names: ['consumption rate', 'shipments', 'kegs out'] },
-    { id: 'C13', name: 'cost per week', kind: 'flow', what: 'the cost added each week: the flow that fills the total cost', names: ['cost rate', 'weekly cost'] },
-    { id: 'C14', name: 'customer arrivals', kind: 'input', what: 'how many customers come each week (an outside input)', names: ['arrival plan by week', 'customer demand'] },
-    { id: 'C15', name: 'the wholesaler\'s limit', kind: 'input', what: 'what the wholesaler is able to send (an outside input)', names: ['wholesaler provision capacity', 'wholesaler stock'] },
-    { id: 'C16', name: 'the order decision', kind: 'input', what: 'how many kegs the player orders (an outside input, or modelled)', names: ['player decision', 'my order', 'order decision'] },
-    { id: 'C17', name: 'delivery time', kind: 'constant', what: 'the three weeks a delivery takes (optional)', names: ['lead time', 'delay'] },
-    { id: 'C18', name: 'cost rates', kind: 'constant', what: 'the £0.50 and £1 a week per keg (optional)', names: ['holding cost', 'waiting cost'] }
+    { id: 'C5', name: 'orders placed', kind: 'flow', what: 'the retailer\'s orders: the flow that fills the cases on order', names: ['order rate', 'ordering', 'orders'] },
+    { id: 'C6', name: 'arrivals', kind: 'flow', what: 'cases arriving: the flow from the cases on order into the inventory (or between stocks of a chain of cases on order)', names: ['deliveries', 'receiving', 'dispatch'] },
+    { id: 'C7', name: 'incoming orders', kind: 'flow', what: 'customer orders arriving each week: the flow that fills the backlog', names: ['new orders', 'customer orders', 'demand'] },
+    { id: 'C8', name: 'orders filled', kind: 'flow', what: 'customer orders filled: the flow that empties the backlog', names: ['order fulfilment', 'orders delivered', 'customers served'] },
+    { id: 'C9', name: 'shipments', kind: 'flow', what: 'cases going out of the inventory to customers', names: ['sales', 'cases shipped', 'cases out'] },
+    { id: 'C10', name: 'cost per week', kind: 'flow', what: 'the cost added each week: the flow that fills the total cost', names: ['cost rate', 'weekly cost'] },
+    { id: 'C11', name: 'customer demand', kind: 'input', what: 'how many cases customers order each week (an outside input)', names: ['demand pattern', 'customer orders by week'] },
+    { id: 'C12', name: 'the wholesaler\'s capacity', kind: 'input', what: 'what the wholesaler is able to send (an outside input)', names: ['wholesaler stock', 'supplier capacity'] },
+    { id: 'C13', name: 'the order decision', kind: 'input', what: 'how many cases the player orders (an outside input, or modelled)', names: ['player decision', 'my order'] },
+    { id: 'C14', name: 'delivery delay', kind: 'constant', what: 'the three weeks a delivery takes (optional)', names: ['lead time', 'delivery time'] },
+    { id: 'C15', name: 'holding cost per case', kind: 'constant', what: 'the £0.50 a week each case in inventory costs (optional)', names: ['inventory cost per case', 'storage cost'] },
+    { id: 'C16', name: 'backlog cost per case', kind: 'constant', what: 'the £1 a week each case on backlog costs (optional)', names: ['penalty per case', 'cost per case owed'] }
   ];
   const CONCEPT = {}; CONCEPTS.forEach(function (c) { CONCEPT[c.id] = c; });
 
@@ -142,18 +139,18 @@ const Marking = (function () {
 
   /* ---------- layer 3: mechanisms ---------- */
   const MECH = [
-    { id: 'M1', weight: 'required', title: 'Deliveries take time', game: 'Kegs you order take three weeks to reach your cellar. Until then they are on order.' },
-    { id: 'M2', weight: 'required', title: 'Orders pile up while you wait', game: 'Each order adds to the kegs you are waiting for.' },
-    { id: 'M3', weight: 'required', title: 'Nothing you order is lost', game: 'When the wholesaler runs short, it sends what it can and keeps the rest on back order. Those kegs still come, later.' },
-    { id: 'M4', weight: 'required', title: 'You can serve only what you have', game: 'You can hand out only the kegs in your cellar. When it is empty, customers go without.' },
-    { id: 'M5', weight: 'important', title: 'Kegs leave as customers are served', game: 'Every customer served takes one keg out of the cellar.' },
-    { id: 'M6', weight: 'required', title: 'Customers you cannot serve wait', game: 'A customer who cannot be served does not leave: they wait for their keg.' },
-    { id: 'M7', weight: 'required', title: 'Waiting customers are served later, from the cellar', game: 'Waiting customers are served first when kegs arrive. How many get served depends on how many are waiting and what is in the cellar.' },
-    { id: 'M8', weight: 'important', title: 'Customers come from outside', game: 'You do not choose how many customers come: that is an input to the pub.' },
-    { id: 'M9', weight: 'required', title: 'Your cost adds up, and never falls', game: 'Each week, every keg in the cellar costs £0.50 and every keg owed to a waiting customer costs £1. The cost so far only ever grows.' },
-    { id: 'M10', weight: 'required', title: 'Ordering costs nothing', game: 'Placing an order is free, and so are the kegs. Only kegs held and kegs owed cost money.' },
-    { id: 'O1', weight: 'optional', title: 'The delivery time is shown', game: 'Deliveries take three weeks.' },
-    { id: 'O2', weight: 'optional', title: 'Waiting customers are served first', game: 'Kegs go to waiting customers before new ones.' }
+    { id: 'M1', weight: 'required', title: 'Deliveries take time', game: 'Cases you order take three weeks to reach your inventory. Until then they are on order.' },
+    { id: 'M2', weight: 'required', title: 'Orders pile up while you wait', game: 'Each order adds to the cases you are waiting for.' },
+    { id: 'M3', weight: 'required', title: 'Nothing you order is lost', game: 'When the wholesaler runs short, it sends what it can and keeps the rest on back order. Those cases still come, later.' },
+    { id: 'M4', weight: 'required', title: 'You can ship only what you have', game: 'You can ship only the cases in your inventory. When it is empty, customer orders go unfilled.' },
+    { id: 'M5', weight: 'important', title: 'Every case shipped fills an order', game: 'Each case that leaves your inventory fills one customer order.' },
+    { id: 'M6', weight: 'required', title: 'Unfilled orders wait on the backlog', game: 'A customer order you cannot fill goes on your backlog. Customers never cancel: they wait for their cases.' },
+    { id: 'M7', weight: 'required', title: 'The backlog is filled from inventory', game: 'What you ship each week depends on how many orders are waiting on the backlog and how many cases are in inventory. The orders waiting longest are filled first.' },
+    { id: 'M8', weight: 'important', title: 'Demand comes from outside', game: 'You do not choose how many cases customers order: that is an input to the store.' },
+    { id: 'M9', weight: 'required', title: 'Your cost adds up, and never falls', game: 'Each week, every case in inventory costs £0.50 and every case on backlog costs £1. The cost so far only ever grows.' },
+    { id: 'M10', weight: 'required', title: 'Ordering costs nothing', game: 'Placing an order is free, and so are the cases. Only cases held and cases on backlog cost money.' },
+    { id: 'O1', weight: 'optional', title: 'The delivery delay is shown', game: 'Deliveries take three weeks.' },
+    { id: 'O2', weight: 'optional', title: 'The cost per case is shown', game: 'A case in inventory costs £0.50 a week; a case on backlog costs £1 a week.' }
   ];
 
   function mechanisms(d, mapIn) {
@@ -169,10 +166,9 @@ const Marking = (function () {
     const anyInf = function (as, bs) { return as.some(function (a) { return bs.some(function (b) { return informs(a, b); }); }); };
     const direct = function (as, b) { return R.links.filter(function (l) { return as.indexOf(l.from) >= 0 && l.to === b; }); };
     const uniq = function (a) { return a.filter(function (x, i) { return x && a.indexOf(x) === i; }); };
-    const cellar = stocksIn('C1'), onorder = stocksIn('C2'), waiting = stocksIn('C3'), cost = stocksIn('C4');
-    const orders = flowsIn('C6'), deliv = flowsIn('C7'), arrive = flowsIn('C8'), serve = flowsIn('C9'), fail = flowsIn('C10'),
-      catchup = flowsIn('C11'), out = flowsIn('C12'), costr = flowsIn('C13');
-    const arrivals = E('C14'), limit = E('C15'), decision = E('C16'), dtime = E('C17');
+    const inv = stocksIn('C1'), onorder = stocksIn('C2'), backlog = stocksIn('C3'), cost = stocksIn('C4');
+    const orders = flowsIn('C5'), deliv = flowsIn('C6'), incoming = flowsIn('C7'), filled = flowsIn('C8'), ship = flowsIn('C9'), costr = flowsIn('C10');
+    const demand = E('C11'), limit = E('C12'), decision = E('C13'), dtime = E('C14'), hold = E('C15'), bcost = E('C16');
     const res = [];
     const put = function (m, pass, ev, hint, answer) {
       const def = MECH.find(function (x) { return x.id === m; });
@@ -180,26 +176,27 @@ const Marking = (function () {
       res.push({ id: m, weight: def.weight, title: def.title, game: def.game, pass: !!pass, hint: pass ? '' : hint, answer: pass ? '' : answer, evidence: pass ? null : ev });
     };
     const first = function (a) { return a.length ? a[0] : null; };
+    const q = function (a) { return a.map(function (t) { return '"' + t + '"'; }).join(' and '); };
 
     // M1 deliveries take time
     {
-      const ok = onorder.length && deliv.some(function (f) { return onorder.some(function (s) { return drains(f, s); }) && cellar.some(function (s) { return fills(f, s); }); });
-      const shortcut = R.flows.filter(function (f) { return cellar.indexOf(f.to) >= 0 && (orders.indexOf(f.label) >= 0 || deliv.indexOf(f.label) >= 0) && onorder.indexOf(f.from) < 0; }).map(function (f) { return f.label; });
+      const ok = onorder.length && deliv.some(function (f) { return onorder.some(function (s) { return drains(f, s); }) && inv.some(function (s) { return fills(f, s); }); });
+      const shortcut = R.flows.filter(function (f) { return inv.indexOf(f.to) >= 0 && (orders.indexOf(f.label) >= 0 || deliv.indexOf(f.label) >= 0) && onorder.indexOf(f.from) < 0; }).map(function (f) { return f.label; });
       put('M1', ok, onorder.length
-        ? { focus: onorder.concat(cellar, deliv), notes: [{ at: first(onorder), text: 'how do these reach the cellar?' }] }
-        : { focus: cellar.concat(shortcut, orders), badFlows: shortcut, notes: [{ at: first(shortcut) || first(cellar), text: shortcut.length ? 'arrives at once?' : 'where do kegs come from?' }], whole: !cellar.length },
-        onorder.length ? 'Your kegs on order never reach the cellar. What carries them there?'
-          : shortcut.length ? 'In your diagram, ordered kegs go straight into the cellar. In the game they take three weeks. Where are they in between?'
-            : 'In the game, kegs you order take three weeks to arrive. Where are they in your diagram while they are on their way?',
-        onorder.length ? 'Add a flow from "' + first(onorder) + '" into "' + (first(cellar) || 'the cellar') + '": the deliveries.'
-          : 'Add a stock for kegs ordered but not yet arrived. Your orders fill it, and a deliveries flow empties it into the cellar.');
+        ? { focus: onorder.concat(inv, deliv), notes: [{ at: first(onorder), text: 'how do these reach the inventory?' }] }
+        : { focus: inv.concat(shortcut, orders), badFlows: shortcut, notes: [{ at: first(shortcut) || first(inv), text: shortcut.length ? 'arrives at once?' : 'where do cases come from?' }], whole: !inv.length },
+        onorder.length ? 'Your cases on order never reach the inventory. What carries them there?'
+          : shortcut.length ? 'In your diagram, ordered cases go straight into the inventory. In the game they take three weeks. Where are they in between?'
+            : 'In the game, cases you order take three weeks to arrive. Where are they in your diagram while they are on their way?',
+        onorder.length ? 'Add a flow from "' + first(onorder) + '" into "' + (first(inv) || 'the inventory') + '": the arrivals.'
+          : 'Add a stock for cases ordered but not yet arrived. Your orders fill it, and an arrivals flow empties it into the inventory.');
     }
     // M2 orders pile up
     {
       const ok = orders.some(function (f) { return onorder.some(function (s) { return fills(f, s); }); });
       put('M2', ok, { focus: orders.concat(onorder), notes: [{ at: first(orders) || first(onorder), text: 'where do orders go?' }], whole: !orders.length && !onorder.length },
-        'Where do your orders go before the kegs arrive?',
-        onorder.length ? 'Your orders flow should fill "' + first(onorder) + '".' : 'Orders should fill a stock of kegs on order (see the previous point).');
+        'Where do your orders go before the cases arrive?',
+        onorder.length ? 'Your orders flow should fill "' + first(onorder) + '".' : 'Orders should fill a stock of cases on order (see the previous point).');
     }
     // M3 nothing ordered is lost
     {
@@ -208,89 +205,91 @@ const Marking = (function () {
       const ok = onorder.length && limInf && !lost.length;
       const ghost = limit.length && deliv.length && !limInf ? [{ from: first(limit), to: first(deliv) }] : [];
       put('M3', ok, { focus: limit.concat(deliv, onorder, lost), badFlows: lost, ghost: ghost,
-        notes: [lost.length ? { at: lost[0], text: 'are these kegs lost?' } : !limit.length ? { at: first(deliv) || first(onorder), text: 'what limits this?' } : { at: first(limit), text: 'what does this limit?' }],
+        notes: [lost.length ? { at: lost[0], text: 'are these cases lost?' } : !limit.length ? { at: first(deliv) || first(onorder), text: 'what limits this?' } : { at: first(limit), text: 'what does this limit?' }],
         whole: !onorder.length && !limit.length && !deliv.length },
-        lost.length ? 'In your diagram, kegs can leave the kegs on order without arriving. In the game, nothing you order is lost.'
-          : !onorder.length ? 'When the wholesaler runs short, where do the kegs it could not send wait in your diagram?'
-            : 'What decides how many of your kegs on order can arrive, when the wholesaler runs short?',
-        (lost.length ? 'Remove "' + lost[0] + '": kegs on order only leave by being delivered. ' : '') +
-        (limit.length && deliv.length ? 'Link "' + first(limit) + '" to "' + first(deliv) + '": the wholesaler\'s limit holds deliveries back, and the rest waits in the kegs on order.' : 'Show the wholesaler\'s limit as an input that informs the deliveries, so what it cannot send stays on order.'));
+        lost.length ? 'In your diagram, cases can leave the cases on order without arriving. In the game, nothing you order is lost.'
+          : !onorder.length ? 'When the wholesaler runs short, where do the cases it could not send wait in your diagram?'
+            : 'What decides how many of your cases on order can arrive, when the wholesaler runs short?',
+        (lost.length ? 'Remove "' + lost[0] + '": cases on order only leave by arriving. ' : '') +
+        (limit.length && deliv.length ? 'Link "' + first(limit) + '" to "' + first(deliv) + '": the wholesaler\'s capacity holds arrivals back, and the rest waits in the cases on order.' : 'Show the wholesaler\'s capacity as an input that informs the arrivals, so what it cannot send stays on order.'));
     }
-    // M4 serve only what you have
+    // M4 ship only what you have
     {
-      const targets = serve.concat(catchup).length ? serve.concat(catchup) : out;
-      const missing = targets.filter(function (t) { return !anyInf(cellar, [t]); });
-      const ok = cellar.length && targets.length && !missing.length;
-      put('M4', ok, { focus: cellar.concat(targets), ghost: cellar.length ? missing.map(function (t) { return { from: first(cellar), to: t }; }) : [],
-        good: [].concat.apply([], targets.map(function (t) { return direct(cellar, t); })),
-        notes: [{ at: first(missing) || first(cellar), text: 'how many can be served?' }], whole: !cellar.length || !targets.length },
-        'What stops you serving more kegs than are in your cellar?',
-        cellar.length && missing.length ? 'Link "' + first(cellar) + '" to ' + missing.map(function (t) { return '"' + t + '"'; }).join(' and ') + ': you can serve only what the cellar holds.' : 'Serving needs to know what is in the cellar.');
+      const targets = ship.length ? ship : filled;
+      const missing = targets.filter(function (t) { return !anyInf(inv, [t]); });
+      const ok = inv.length && targets.length && !missing.length;
+      put('M4', ok, { focus: inv.concat(targets), ghost: inv.length ? missing.map(function (t) { return { from: first(inv), to: t }; }) : [],
+        good: [].concat.apply([], targets.map(function (t) { return direct(inv, t); })),
+        notes: [{ at: first(missing) || first(inv), text: 'how many can be shipped?' }], whole: !inv.length || !targets.length },
+        'What stops you shipping more cases than are in your inventory?',
+        inv.length && missing.length ? 'Link "' + first(inv) + '" to ' + q(missing) + ': you can ship only what the inventory holds.' : 'Shipping needs to know what is in the inventory.');
     }
-    // M5 kegs leave as customers are served
+    // M5 every case shipped fills an order: the shipments and the orders filled are tied, one informing the other
     {
-      const custFlows = serve.concat(catchup);
       const tied = function (a, b) { return a === b || informs(a, b) || informs(b, a); };
-      const loose = custFlows.filter(function (c) { return !out.some(function (o) { return tied(o, c); }); });
-      const ok = out.length && custFlows.length && !loose.length;
-      put('M5', ok, { focus: out.concat(custFlows), ghost: out.length ? loose.map(function (c) { return { from: c, to: first(out) }; }) : [],
-        notes: [{ at: first(out) || first(cellar), text: 'tied to customers served?' }], whole: !out.length && !custFlows.length },
-        'What ties the kegs leaving your cellar to the customers you serve?',
-        out.length && loose.length ? 'Link ' + loose.map(function (c) { return '"' + c + '"'; }).join(' and ') + ' to "' + first(out) + '": each customer served takes a keg.' : 'Show the kegs leaving the cellar, tied to the customers served.');
+      const looseF = filled.filter(function (c) { return !ship.some(function (o) { return tied(o, c); }); });
+      const looseS = ship.filter(function (o) { return !filled.some(function (c) { return tied(o, c); }); });
+      const ok = ship.length && filled.length && !looseF.length && !looseS.length;
+      const ghost = ship.length ? looseF.map(function (c) { return { from: first(ship), to: c }; }) : [];
+      put('M5', ok, { focus: ship.concat(filled), ghost: ghost,
+        notes: [{ at: first(looseF) || first(ship) || first(inv), text: 'tied to the cases shipped?' }], whole: !ship.length && !filled.length },
+        !ship.length ? 'How do cases leave your inventory when customer orders are filled?'
+          : !filled.length ? 'What happens to the backlog when cases are shipped?'
+            : 'What ties the orders you fill to the cases leaving your inventory?',
+        ship.length && looseF.length ? 'Link "' + first(ship) + '" to ' + q(looseF) + ': each case shipped fills an order.'
+          : filled.length && looseS.length ? 'Link ' + q(looseS) + ' to "' + first(filled) + '": each case shipped fills an order.'
+            : 'Show the cases leaving the inventory, tied to the orders filled.');
     }
-    // M6 customers you cannot serve wait
+    // M6 unfilled orders wait on the backlog: customers never cancel
     {
-      const into = fail.concat(arrive).filter(function (f) { return waiting.some(function (s) { return fills(f, s); }); });
-      const leaks = R.flows.filter(function (f) { return waiting.indexOf(f.from) >= 0 && catchup.indexOf(f.label) < 0; }).map(function (f) { return f.label; });
+      const into = incoming.filter(function (f) { return backlog.some(function (s) { return fills(f, s); }); });
+      const leaks = R.flows.filter(function (f) { return backlog.indexOf(f.from) >= 0 && filled.indexOf(f.label) < 0; }).map(function (f) { return f.label; });
       const ok = into.length && !leaks.length;
-      put('M6', ok, { focus: waiting.concat(fail, leaks), badFlows: leaks, notes: [{ at: first(leaks) || first(waiting) || first(fail) || first(serve), text: leaks.length ? 'do they leave unserved?' : 'where do they go?' }], whole: !waiting.length && !fail.length && !serve.length },
-        leaks.length ? 'In your diagram, waiting customers can leave without being served. In the game they wait for their keg.'
-          : 'What happens, in your diagram, to customers you could not serve?',
-        leaks.length ? 'Remove "' + leaks[0] + '", or make it the flow that serves waiting customers.'
-          : waiting.length ? 'Customers not served should flow into "' + first(waiting) + '".' : 'Add a stock of waiting customers, filled by the customers you could not serve.');
+      put('M6', ok, { focus: backlog.concat(incoming, leaks), badFlows: leaks, notes: [{ at: first(leaks) || first(backlog) || first(incoming), text: leaks.length ? 'do they cancel?' : 'where do orders wait?' }], whole: !backlog.length && !incoming.length },
+        leaks.length ? 'In your diagram, orders can leave the backlog without being filled. In the game, customers never cancel: they wait for their cases.'
+          : backlog.length ? 'How do customer orders get onto your backlog?' : 'What happens, in your diagram, to customer orders you could not fill?',
+        leaks.length ? 'Remove "' + leaks[0] + '", or make it the flow of orders filled.'
+          : backlog.length ? 'Customer orders should flow into "' + first(backlog) + '".' : 'Add a stock of customer orders not yet filled (a backlog), filled by the incoming orders.');
     }
-    // M7 waiting customers are served later, from the cellar
+    // M7 the backlog is filled from inventory: what is shipped depends on the orders waiting
     {
-      const cu = catchup.filter(function (f) { return waiting.some(function (s) { return drains(f, s); }); });
-      const t = first(cu);
-      const wInf = t && anyInf(waiting, [t]), cInf = t && anyInf(cellar, [t]);
-      const ok = t && wInf && cInf;
-      const ghost = [];
-      if (t && !wInf && waiting.length) ghost.push({ from: first(waiting), to: t });
-      if (t && !cInf && cellar.length) ghost.push({ from: first(cellar), to: t });
-      const wrong = t ? R.links.filter(function (l) { return l.to === t && R.kind[l.from] === 'stock' && waiting.indexOf(l.from) < 0 && cellar.indexOf(l.from) < 0; }) : [];
-      put('M7', ok, { focus: waiting.concat(cu.length ? cu : catchup, cellar, wrong.map(function (l) { return l.from; })), ghost: ghost, bad: wrong,
-        good: t ? direct(cellar.concat(waiting), t) : [],
-        notes: [!t ? { at: first(waiting), text: 'how do they get served?' } : !wInf ? { at: first(waiting), text: 'how many are waiting?' } : { at: first(cellar), text: 'how many kegs are there?' }],
-        whole: !waiting.length },
-        !t ? 'How do waiting customers get their kegs in your diagram?'
-          : !wInf ? 'Your "' + t + '" cannot tell how many customers are waiting.' + (wrong.length ? ' It reads "' + wrong[0].from + '" instead.' : '') + ' What would it need to know?'
-            : 'How does "' + t + '" know how many kegs are in the cellar?',
+      const cu = filled.filter(function (f) { return backlog.some(function (s) { return drains(f, s); }); });
+      const t = first(cu), tgt = first(ship) || t;
+      const bInf = !!t && anyInf(backlog, ship.concat(cu));
+      const ok = t && bInf;
+      const ghost = t && !bInf && backlog.length ? [{ from: first(backlog), to: tgt }] : [];
+      const wrong = tgt ? R.links.filter(function (l) { return l.to === tgt && R.kind[l.from] === 'stock' && backlog.indexOf(l.from) < 0 && inv.indexOf(l.from) < 0; }) : [];
+      put('M7', ok, { focus: backlog.concat(cu.length ? cu : filled, ship, wrong.map(function (l) { return l.from; })), ghost: ghost, bad: wrong,
+        good: tgt ? direct(inv, tgt) : [],
+        notes: [!t ? { at: first(backlog), text: 'how are these filled?' } : { at: first(backlog), text: 'how many are waiting?' }],
+        whole: !backlog.length },
+        !t ? 'How do orders leave your backlog once they are filled?'
+          : 'Your "' + tgt + '" cannot tell how many orders are waiting.' + (wrong.length ? ' It reads "' + wrong[0].from + '" instead.' : '') + ' What would it need to know?',
         ghost.length ? ghost.map(function (g) { return 'Link "' + g.from + '" to "' + g.to + '".'; }).join(' ') + (wrong.length ? ' The link from "' + wrong[0].from + '" is not needed for this.' : '')
-          : 'Add a flow out of the waiting customers, informed by how many are waiting and by the cellar.');
+          : 'Add a flow out of the backlog, the orders filled, tied to the shipments, which are informed by the backlog and the inventory.');
     }
-    // M8 customers come from outside
+    // M8 demand comes from outside
     {
-      const ok = anyInf(arrivals, arrive);
-      put('M8', ok, { focus: arrivals.concat(arrive), ghost: arrivals.length && arrive.length ? [{ from: first(arrivals), to: first(arrive) }] : [],
-        notes: [{ at: first(arrive) || first(arrivals), text: 'what sets how many come?' }], whole: !arrivals.length && !arrive.length },
-        'What sets how many customers come in each week?',
-        arrivals.length && arrive.length ? 'Link "' + first(arrivals) + '" to "' + first(arrive) + '".' : 'Add the customer arrivals as an outside input that informs the customers coming in.');
+      const ok = anyInf(demand, incoming);
+      put('M8', ok, { focus: demand.concat(incoming), ghost: demand.length && incoming.length ? [{ from: first(demand), to: first(incoming) }] : [],
+        notes: [{ at: first(incoming) || first(demand), text: 'what sets how many orders come?' }], whole: !demand.length && !incoming.length },
+        'What sets how many cases customers order each week?',
+        demand.length && incoming.length ? 'Link "' + first(demand) + '" to "' + first(incoming) + '".' : 'Add customer demand as an outside input that informs the incoming orders.');
     }
     // M9 cost adds up and never falls
     {
       const cr = costr.filter(function (f) { return cost.some(function (s) { return fills(f, s); }); });
       const t = first(cr), falls = R.flows.filter(function (f) { return cost.indexOf(f.from) >= 0; }).map(function (f) { return f.label; });
-      const cInf = t && anyInf(cellar, [t]), wInf = t && anyInf(waiting, [t]);
-      const ok = t && cInf && wInf && !falls.length;
+      const iInf = t && anyInf(inv, [t]), bInf = t && anyInf(backlog, [t]);
+      const ok = t && iInf && bInf && !falls.length;
       const ghost = [];
-      if (t && !cInf && cellar.length) ghost.push({ from: first(cellar), to: t });
-      if (t && !wInf && waiting.length) ghost.push({ from: first(waiting), to: t });
-      put('M9', ok, { focus: cost.concat(cr.length ? cr : costr, cellar, waiting, falls), ghost: ghost, badFlows: falls, good: t ? direct(cellar.concat(waiting), t) : [],
+      if (t && !iInf && inv.length) ghost.push({ from: first(inv), to: t });
+      if (t && !bInf && backlog.length) ghost.push({ from: first(backlog), to: t });
+      put('M9', ok, { focus: cost.concat(cr.length ? cr : costr, inv, backlog, falls), ghost: ghost, badFlows: falls, good: t ? direct(inv.concat(backlog), t) : [],
         notes: [falls.length ? { at: falls[0], text: 'can cost fall?' } : { at: t || first(cost), text: 'what adds to the cost?' }], whole: !cost.length && !costr.length },
         falls.length ? 'In your diagram, the cost so far can go down. In the game it only ever grows.'
           : !t ? 'How does your cost grow each week?' : 'What adds to your cost each week?',
-        (falls.length ? 'Remove "' + falls[0] + '". ' : '') + (ghost.length ? ghost.map(function (g) { return 'Link "' + g.from + '" to "' + g.to + '".'; }).join(' ') : !t ? 'Add a flow into the cost, informed by the cellar and the waiting customers.' : ''));
+        (falls.length ? 'Remove "' + falls[0] + '". ' : '') + (ghost.length ? ghost.map(function (g) { return 'Link "' + g.from + '" to "' + g.to + '".'; }).join(' ') : !t ? 'Add a flow into the cost, informed by the inventory and the backlog.' : ''));
     }
     // M10 ordering costs nothing
     {
@@ -299,41 +298,45 @@ const Marking = (function () {
       const bad = [].concat.apply([], paths);
       put('M10', t && !paths.length, { focus: orders.concat(deliv, costr), bad: bad, notes: [{ at: t || first(cost), text: t ? 'is ordering a cost?' : 'what adds to the cost?' }], whole: !t },
         t ? 'In your diagram, ordering adds to the cost. In this game, ordering and deliveries are free.' : 'First show how your cost is added each week.',
-        bad.length ? 'Remove the link from "' + bad[0].from + '" toward "' + t + '": only kegs held and kegs owed cost money.' : 'Add a flow that adds to the cost each week.');
+        bad.length ? 'Remove the link from "' + bad[0].from + '" toward "' + t + '": only cases held and cases on backlog cost money.' : 'Add a flow that adds to the cost each week.');
     }
     // optional
     put('O1', anyInf(dtime, deliv), { focus: deliv }, '', '');
-    put('O2', anyInf(catchup, serve), { focus: catchup.concat(serve) }, '', '');
+    put('O2', hold.length && bcost.length && anyInf(hold, costr) && anyInf(bcost, costr), { focus: costr }, '', '');
 
     // the order decision: observed, never marked; nothing is said when the diagram has no order flow
     let decisionNote = null;
     const dec = first(decision);
     if (!orders.length) decisionNote = null;
     else if (dec && R.links.some(function (l) { return l.to === dec; })) {
-      decisionNote = anyInf(onorder, [dec]) ? 'Your order decision takes the kegs already on order into account. Most players forget them.'
-        : 'Your order decision does not take the kegs already on order into account. That is what most players of this game do, and it is why their orders swing.';
+      decisionNote = anyInf(onorder, [dec]) ? 'Your order decision takes the cases already on order into account. Most players forget them.'
+        : 'Your order decision does not take the cases already on order into account. That is what most players of this game do, and it is why their orders swing.';
     } else if (!dec || !R.links.some(function (l) { return l.to === dec; })) {
       decisionNote = 'You treat the order decision as an input from outside the diagram, as the task allows.';
     }
     return { mechanisms: res, decisionNote: decisionNote };
   }
 
-  /* Elements drawn as a different kind from the concept they were read as. */
+  /* Elements drawn as a different kind from the concept they were read as, and constants that
+     something changes. K1: a stock drawn as a flow or auxiliary. K2: a rate drawn as a stock.
+     K3: a constant drawn as a stock or a flow. K4: a constant with links into it. */
   function kindNotes(d, map) {
     const R = read(d), out = [];
     Object.keys(map || {}).forEach(function (l) {
       (map[l] || []).forEach(function (c) {
-        const k = CONCEPT[c] && CONCEPT[c].kind, got = R.kind[l];
-        if (k === 'stock' && got && got !== 'stock') out.push({ element: l, text: '"' + l + '" is drawn as ' + (got === 'flow' ? 'a flow' : 'an auxiliary') + ', but ' + CONCEPT[c].name + ' accumulate: they are a stock.' });
-        if (k === 'flow' && got === 'stock') out.push({ element: l, text: '"' + l + '" is drawn as a stock, but ' + CONCEPT[c].name + ' is a rate: a flow.' });
+        const k = CONCEPT[c] && CONCEPT[c].kind, got = R.kind[l], name = CONCEPT[c] ? CONCEPT[c].name : '';
+        if (k === 'stock' && got && got !== 'stock') out.push({ id: 'K1', element: l, text: '"' + l + '" is drawn as ' + (got === 'flow' ? 'a flow' : 'an auxiliary') + ', but the ' + name + ' accumulates: it is a stock.' });
+        if (k === 'flow' && got === 'stock') out.push({ id: 'K2', element: l, text: '"' + l + '" is drawn as a stock, but ' + name + ' is a rate: a flow.' });
+        if (k === 'constant' && (got === 'stock' || got === 'flow')) out.push({ id: 'K3', element: l, text: '"' + l + '" is drawn as ' + (got === 'flow' ? 'a flow' : 'a stock') + ', but the ' + name + ' is a constant: an auxiliary that nothing changes.' });
+        if (k === 'constant' && got === 'auxiliary' && R.links.some(function (x) { return x.to === l; })) out.push({ id: 'K4', element: l, text: 'Links point into "' + l + '", but the ' + name + ' is a constant: nothing in the game changes it.' });
       });
     });
-    return out;
+    return out.filter(function (n, i) { return out.findIndex(function (m) { return m.id === n.id && m.element === n.element; }) === i; });
   }
 
   /* How far the diagram is from the game: core concepts found. */
   function coreFound(map) {
-    const core = ['C1', 'C2', 'C3', 'C4', 'C6', 'C7', 'C9', 'C11', 'C13'];
+    const core = ['C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C8', 'C9', 'C10'];
     const got = new Set(); Object.keys(map || {}).forEach(function (l) { (map[l] || []).forEach(function (c) { got.add(c); }); });
     return core.filter(function (c) { return got.has(c); }).length;
   }

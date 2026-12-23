@@ -73,7 +73,7 @@
         '<td><input id="model' + i + '" type="text" spellcheck="false" placeholder="' + esc(LLM.DEFAULT_MODELS[d[0]] || '') + '"></td>' +
         '<td><input id="key' + i + '" type="password" autocomplete="off" placeholder="' + esc(LLM.KEY_PLACEHOLDER[d[0]] || '') + '"></td>' +
         '<td><input id="runs' + i + '" type="number" min="0" max="20" value="' + d[1] + '"></td>' +
-        '<td><select id="mode' + i + '"><option value="classification">Classification-first (as in the app)</option><option value="direct">Direct (the AI lists the flaws)</option></select></td></tr>';
+        '<td><select id="mode' + i + '"><option value="classification">Classification-first (as in the app)</option></select></td></tr>';   // the direct mode (direct.js) is no longer offered
     }).join('');
     ROW_DEFAULTS.forEach(function (d, i) {
       $('prov' + i).addEventListener('change', function () { const p = this.value; $('model' + i).placeholder = LLM.DEFAULT_MODELS[p] || (p === 'rehearsal' ? 'the answer sheet' : ''); $('key' + i).placeholder = LLM.KEY_PLACEHOLDER[p] || (p === 'rehearsal' ? 'no key needed' : ''); drawPlan(); });
@@ -228,7 +228,7 @@
   /* a copy in this browser, in case the page is closed before the results are downloaded */
   let warned = false;
   function save() {
-    try { localStorage.setItem('bgl.testResults', JSON.stringify(results)); if (warned) { warned = false; $('saveWarn').textContent = ''; } }
+    try { localStorage.setItem('bgl.testResults.v2.1', JSON.stringify(results)); if (warned) { warned = false; $('saveWarn').textContent = ''; } }
     catch (e) {   // the browser's copy is full: say so, the runs are still in the page
       if (!warned) { warned = true; $('saveWarn').textContent = 'The browser\'s copy of the results is full, so a closed page could no longer carry on. The runs are safe while this page is open: download the results (section 4) now and then.'; }
     }
@@ -259,6 +259,7 @@
     $('loadKeyBtn').addEventListener('click', function () { $('keyFile').value = ''; $('keyFile').click(); });
     $('resFile').addEventListener('change', function () { readFile(this.files[0], function (o) {
       if (!o || o.format !== 'beer-game-lab-test-results') { $('status').textContent = 'That is not a results file from this page.'; return; }
+      if (/^(1\.|2\.0\b)/.test(String(o.app_version))) { $('status').textContent = 'Those results come from app version ' + o.app_version + ', whose test diagrams are not these, so its results cannot be marked here.'; return; }
       const have = {}; results.runs.forEach(function (r) { have[runKey(r.id, r.model, r.run, r.mode || 'classification')] = 1; });
       normalise(o.runs).forEach(function (r) { if (!have[runKey(r.id, r.model, r.run, r.mode || 'classification')]) results.runs.push(r); });
       const cr = results.classification_requests = results.classification_requests || {};
@@ -273,7 +274,7 @@
       KEY = o; drawResults(); drawPlan(); $('status').textContent = 'Answer sheet loaded: ' + o.length + ' diagrams. The marks now use it.';
     }); });
     try {   // results left in this browser by a page that was closed
-      const old = JSON.parse(localStorage.getItem('bgl.testResults') || 'null');
+      const old = JSON.parse(localStorage.getItem('bgl.testResults.v2.1') || 'null');
       if (old && old.runs && old.runs.length) { results = old; normalise(results.runs); results.runs.forEach(addLog); $('status').textContent = 'Results from an earlier session in this browser were restored: ' + old.runs.length + ' runs. Start continues with the rest.'; }
     } catch (e) {}
     drawResults(); drawPlan();

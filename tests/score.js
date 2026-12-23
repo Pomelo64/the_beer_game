@@ -6,13 +6,14 @@
      TP  a flaw on the answer sheet that the feedback flags
      FN  a flaw it does not flag
      FP  a flag that no flaw on the answer sheet explains (from the rules, or from the AI)
-     TN  one of the 22 rule checks that stayed silent where nothing was wrong
+     TN  one of the 24 rule checks that stayed silent where nothing was wrong
    The same is counted per diagram: a flawed diagram is a TP if at least one of its flaws is flagged,
    an FN if none is; a correct diagram is an FP if anything is flagged, a TN if nothing is.
 
    What the feedback can flag (the "flags"), all as the learner sees them:
      N1-N8, W1, W2   a notation error or warning           M1-M10        a mechanism shown as not working
      K1:<element>    a stock drawn as a flow or auxiliary   K2:<element>  a rate drawn as a stock
+     K3:<element>    a constant drawn as a stock or flow    K4:<element>  a constant with links into it
      extra:<element> the AI classifies the element as not part of the game (shown on the slide of how it read the diagram)
      few             the "only a few of the game's parts" message
    An element the answer sheet itself classifies as not part of the game, classified so by the AI too,
@@ -20,7 +21,8 @@
 const Score = (function () {
   const MK = typeof Marking !== 'undefined' ? Marking : require('../src/sfd/marking.js');
   const MECHS = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10'];
-  const CHECKS = ['N1', 'N2', 'N3', 'N4', 'N5', 'N6', 'N7', 'N8', 'W1', 'W2', 'K1', 'K2'].concat(MECHS);   // the 22 rule checks
+  const CHECKS = ['N1', 'N2', 'N3', 'N4', 'N5', 'N6', 'N7', 'N8', 'W1', 'W2', 'K1', 'K2', 'K3', 'K4'].concat(MECHS);   // the 24 rule checks
+  const KINDS = ['K1', 'K2', 'K3', 'K4'];
   const TYPES = { NA: 'NA: correct', Sy: 'Sy: syntactic flaws', Co: 'Co: conceptual flaws', SyCo: 'SyCo: both' };
   const SOURCES = { author: 'the author', claude: 'Claude', lit: 'Claude, from the literature' };
   /* the answer sheet by id, and by the labels of earlier versions (A1, B7...), so older results still mark */
@@ -33,12 +35,11 @@ const Score = (function () {
   const same = function (a, b) { return JSON.stringify(a) === JSON.stringify(b); };
   const sorted = function (a) { return (a || []).slice().sort(); };
   const modelName = function (r) { return r.model.provider + ' / ' + r.model.model + (r.mode === 'direct' ? ' · direct' : ''); };
-  const MTITLE = {}; ['Deliveries take time', 'Orders pile up while you wait', 'Nothing you order is lost', 'You can serve only what you have', 'Kegs leave as customers are served',
-    'Customers you cannot serve wait', 'Waiting customers are served later, from the cellar', 'Customers come from outside', 'Your cost adds up, and never falls', 'Ordering costs nothing']
+  const MTITLE = {}; MK.MECH.filter(function (m) { return /^M/.test(m.id); }).map(function (m) { return m.title; })
     .forEach(function (t, i) { MTITLE['M' + (i + 1)] = t; });
   const PLAIN = { N1: 'two elements share a name', N2: 'a link points into a stock', N3: 'a link starts or ends at a cloud', N4: 'a flow runs to or from something that is not a stock',
     N5: 'a flow is attached at one end only', N6: 'a flow touches no stock', N7: 'a flow leaves and enters the same stock', N8: 'a stock that nothing fills or empties',
-    W1: 'nothing informs a flow (warning)', W2: 'an auxiliary affects nothing (warning)', K1: 'a stock drawn as a flow or auxiliary', K2: 'a rate drawn as a stock',
+    W1: 'nothing informs a flow (warning)', W2: 'an auxiliary affects nothing (warning)', K1: 'a stock drawn as a flow or auxiliary', K2: 'a rate drawn as a stock', K3: 'a constant drawn as a stock or flow', K4: 'a constant with links into it',
     few: 'the message that the diagram shows only a few of the game\'s parts', extras: 'the AI lists the parts outside the game as not part of it' };
   /* a flag or a flaw's "caught by" entry, in plain words */
   function describe(t) {
@@ -48,6 +49,8 @@ const Score = (function () {
     if (c === 'extra') return 'the AI lists "' + el + '" as not part of the game';
     if (c === 'K1') return '"' + el + '" is a stock drawn as a flow or auxiliary';
     if (c === 'K2') return '"' + el + '" is a rate drawn as a stock';
+    if (c === 'K3') return '"' + el + '" is a constant drawn as a stock or flow';
+    if (c === 'K4') return '"' + el + '" is a constant with links into it';
     return PLAIN[c] || t;
   }
   const isRule = function (t) { return t.indexOf('extra') !== 0 && t.indexOf('llm:') !== 0; };   // the rules' flags, against the AI's (its extras, or a flaw it reports in the direct mode)
@@ -70,7 +73,7 @@ const Score = (function () {
     const f = (notation || MK.notation(u).map(function (n) { return n.id; })).slice();
     const fails = failing || MK.mechanisms(u, map).mechanisms.filter(function (m) { return !m.pass && m.weight !== 'optional'; }).map(function (m) { return m.id; });
     fails.forEach(function (m) { f.push(m); });
-    MK.kindNotes(u, map).forEach(function (n) { const k = /drawn as a stock/.test(n.text) ? 'K2' : 'K1', t = k + ':' + MK.shown(n.element); if (f.indexOf(t) < 0) f.push(t); });
+    MK.kindNotes(u, map).forEach(function (n) { const t = n.id + ':' + MK.shown(n.element); if (f.indexOf(t) < 0) f.push(t); });
     if (MK.coreFound(map) < 3 && fails.length > 3) f.push('few');
     return f.filter(function (t, i) { return f.indexOf(t) === i; });
   }
@@ -83,7 +86,7 @@ const Score = (function () {
   function matches(want, flag, extras) {
     if (want === flag) return true;
     if (want === 'extras') return flag.indexOf('extra:') === 0 && !!extras[flag.slice(6)];
-    if ((want === 'K1' || want === 'K2') && flag.indexOf(want + ':') === 0) return true;
+    if (KINDS.indexOf(want) >= 0 && flag.indexOf(want + ':') === 0) return true;
     return false;
   }
   /* one diagram's flags marked against its flaws */
@@ -268,15 +271,17 @@ const Score = (function () {
     L.push('App version ' + (results.app_version || '?') + '. Runs started ' + (results.created || '?') + '. ' + s.runs + ' runs, ' + s.done + ' of them evaluated in full. ' +
       'The answer sheet has ' + sheet.length + ' diagrams: ' + nCorrect + ' correct, and ' + (sheet.length - nCorrect) + ' with ' + nFlaws + ' flaws between them (' + nSy + ' syntactic, ' + (nFlaws - nSy) + ' conceptual). ' +
       'Each flaw is one correction the feedback should make.', '');
-    L.push('Two modes of assessment. **Classification-first** (as in the app): the AI classifies each element of the learner\'s diagram as a part of the game, or as none, and fixed rules decide the flaws from that; the AI then words the feedback. ' +
-      '**Direct** (models marked "· direct"; testing only): the AI is given the game, the task, the teacher\'s reference diagram and the learner\'s diagram, and lists the conceptual flaws itself, each with a class and the elements involved; ' +
-      'a reported flaw is matched to the answer sheet by its class and those elements. In both modes the notation is checked by the same rules.', '');
-    L.push('Settings: the classification at temperature ' + results.settings.reading_temperature + ', the direct assessment at temperature ' + ((results.settings.direct || {}).temperature != null ? results.settings.direct.temperature : 0) +
+    const anyDirect = (results.runs || []).some(function (r) { return r.mode === 'direct'; });
+    L.push('**Classification-first** (as in the app): the AI classifies each element of the learner\'s diagram as a part of the game, or as none, and fixed rules decide the flaws from that; the AI then words the feedback.' +
+      (anyDirect ? ' **Direct** (models marked "· direct"; an earlier mode, for testing only): the AI is given the game, the task, the teacher\'s reference diagram and the learner\'s diagram, and lists the conceptual flaws itself; ' +
+        'a reported flaw is matched to the answer sheet by its class and the elements involved, where the answer sheet gives them. In both modes the notation is checked by the same rules.' : ''), '');
+    L.push('Settings: the classification at temperature ' + results.settings.reading_temperature +
+      (anyDirect ? ', the direct assessment at temperature ' + ((results.settings.direct || {}).temperature != null ? results.settings.direct.temperature : 0) : '') +
       ' (where the model accepts one), the wording at the model\'s default.', '');
     L.push('**TP** (true positive): a flaw on the answer sheet that the feedback flags. **FN** (false negative): a flaw it does not flag. ' +
       '**FP** (false positive): a flag that no flaw on the answer sheet explains, from the rules or from the AI (an element of the game that the AI classifies as not part of it). ' +
-      '**TN** (true negative): a rule check that stayed silent where nothing was wrong: 22 checks per run in the classification-first mode, the 10 notation checks in the direct mode. One flaw often sets off several flags; they count as one TP. ' +
-      'In the direct mode, a flaw the AI reports twice counts once; a reported flaw that matches no flaw on the answer sheet is an FP.', '');
+      '**TN** (true negative): a rule check that stayed silent where nothing was wrong: ' + CHECKS.length + ' checks per run' + (anyDirect ? ' in the classification-first mode, the 10 notation checks in the direct mode' : '') + '. One flaw often sets off several flags; they count as one TP.' +
+      (anyDirect ? ' In the direct mode, a flaw the AI reports twice counts once; a reported flaw that matches no flaw on the answer sheet is an FP.' : ''), '');
     L.push('Recall = TP / (TP + FN). Precision = TP / (TP + FP). Specificity = TN / (TN + FP of the rules), since TN counts the rule checks. F1 = 2TP / (2TP + FP + FN).', '');
     L.push('## Flaws', '');
     L.push('| Model | Runs | TP | FN | FP (rules) | FP (AI) | TN | Recall | Precision | Specificity | F1 |');
@@ -357,7 +362,7 @@ const Score = (function () {
         const c = fl.split(':')[0], el = fl.slice(c.length + 1);
         if (/^[NW]\d/.test(c)) return notes.filter(function (n) { return n.id === c; }).map(function (n) { return n.text; }).join(' ');
         if (/^M\d/.test(c)) { const x = mech.find(function (y) { return y.id === c; }); return (w.slides && w.slides[c]) || (x ? x.title + ': ' + x.hint : c); }
-        if (c === 'K1' || c === 'K2') return kinds.filter(function (n) { return MK.shown(n.element) === el; }).map(function (n) { return n.text; }).join(' ');
+        if (KINDS.indexOf(c) >= 0) return kinds.filter(function (n) { return MK.shown(n.element) === el; }).map(function (n) { return n.text; }).join(' ');
         if (c === 'extra') return '"' + el + '" tagged "extra" on the slide "How I read your diagram"' + (comments[el] ? ': ' + comments[el] : '');
         if (c === 'few') return w.overall || 'Your diagram shows only a few of the game\'s parts so far.';
         if (fl.indexOf('llm:') === 0) { const l = (mr.llm || []).find(function (y) { return y.token === fl; }); return l ? l.f.flaw + (l.f.advice ? '\n' + l.f.advice : '') : fl; }

@@ -20,88 +20,78 @@
 const KEYS = {
   plain: {
     status: 'author',
-    source: 'The author\'s reference diagram of the supply game (20 November 2026), with one link corrected: ' +
-      '"catch up rate" is informed by "waiting to serve", not by "pub customers".',
-    // how the game works, as the player is told it on screen; given to the AI that reads the diagram
-    game: 'The learner plays the pub in a one-player supply game (brewery, distributor, wholesaler, pub). Each week customers come in, and each wants one keg. ' +
-      'The pub serves them from its cellar and orders more kegs from its wholesaler. The wholesaler gets the order at once and says what it can send; ' +
-      'the kegs reach the pub three weeks later. When the wholesaler runs short it sends what it can and keeps the rest on back order, to send later: nothing ordered is lost. ' +
-      'A customer the pub cannot serve does not leave: they wait, and are served first when kegs arrive. ' +
-      'Each week every keg in the cellar costs £0.50 and every keg owed to a waiting customer costs £1. These are the only costs: ordering and the kegs themselves are free. ' +
-      'The player\'s one decision each week is how many kegs to order, and the goal is to keep the total cost low.',
-    task: 'Draw a stock-and-flow diagram of your pub that shows how the game works: how kegs reach your cellar and leave it, ' +
-      'what happens to customers you cannot serve, and what your cost depends on. Your orders can come from outside the diagram, as an input. ' +
+    source: 'The authors\' reference diagram of the retailer in the Beer Game as Sterman (1989) describes it (13 December 2026): ' +
+      'a backlog of customer orders, the cases on order, the inventory and the total cost, with three optional constants.',
+    // how the game works, as the player is told it on screen; given to the AI that reads the learner's diagram
+    game: 'The learner plays the retailer in a one-player version of the Beer Game (factory, distributor, wholesaler, retailer). Each week customers order cases of beer, one case each. ' +
+      'The retailer ships cases to them from its inventory and orders more cases from its wholesaler. The wholesaler gets the order at once and says what it can send; ' +
+      'the cases reach the retailer three weeks after it ordered them. When the wholesaler runs short it sends what it can and keeps the rest on back order, to send later: nothing ordered is lost. ' +
+      'A customer order the retailer cannot fill goes on its backlog. Customers never cancel: they wait, and the backlog is filled first when cases arrive. ' +
+      'Each week every case in inventory costs £0.50 and every case on backlog costs £1. These are the only costs: ordering and the cases themselves are free. ' +
+      'The player\'s one decision each week is how many cases to order, and the goal is to keep the total cost low.',
+    task: 'Draw a stock-and-flow diagram of your store that shows how the game works: how cases reach your inventory and leave it, ' +
+      'what happens to customer orders you cannot fill, and what your cost depends on. Your orders can come from outside the diagram, as an input. ' +
       'Name things in your own words. No equations are needed.',
-    scope: 'One position in the chain: the pub, as the game works. The player\'s ordering decision, the customers\' arrivals and the wholesaler\'s ' +
+    scope: 'One position in the chain: the retailer, as the game works. The player\'s ordering decision, customer demand and the wholesaler\'s ' +
       'ability to deliver are inputs from outside the diagram. Structure only, no equations.',
     reference: {
       stocks: [
-        { label: 'pub customers', x: 364, y: 38 }, { label: 'waiting to serve', x: 569, y: 227 }, { label: 'pub cellar', x: 647, y: 344 },
-        { label: 'cost', x: 981, y: 489 }, { label: 'registered order', x: 364, y: 344 }],
+        { label: 'backlog', x: 880, y: 80 }, { label: 'cases on order', x: 380, y: 330 }, { label: 'inventory', x: 700, y: 330 }, { label: 'total cost', x: 1520, y: 560 }],
       auxiliaries: [
-        { label: 'arrival plan by week', x: -10, y: 340 }, { label: 'wholesaler provision capacity', x: 364, y: 596 }, { label: 'player decision', x: 151, y: 435 }],
+        { label: 'customer demand', x: 680, y: -50 }, { label: 'order decision', x: 230, y: 460 }, { label: 'wholesaler\'s capacity', x: 540, y: 460 },
+        { label: 'delivery delay', x: 540, y: 200 }, { label: 'holding cost per case', x: 1200, y: 710 }, { label: 'backlog cost per case', x: 1420, y: 710 }],
       clouds: [
-        { label: 'cloud', x: 36, y: 38 }, { label: 'cloud', x: 876, y: 31 }, { label: 'cloud', x: 602, y: 484 },
-        { label: 'cloud', x: 993, y: 342 }, { label: 'cloud', x: 967, y: 219 }, { label: 'cloud', x: 107, y: 348 }],
+        { label: 'cloud', x: 480, y: 80 }, { label: 'cloud', x: 1280, y: 80 }, { label: 'cloud', x: 80, y: 330 }, { label: 'cloud', x: 1010, y: 330 }, { label: 'cloud', x: 1100, y: 560 }],
       flows: [
-        { label: 'coming in rate', from: 'cloud', to: 'pub customers' },
-        { label: 'serving rate', from: 'pub customers', to: 'cloud' },
-        { label: 'failed-to-serve rate', from: 'pub customers', to: 'waiting to serve' },
-        { label: 'cost rate', from: 'cloud', to: 'cost' },
-        { label: 'consumption rate', from: 'pub cellar', to: 'cloud' },
-        { label: 'catch up rate', from: 'waiting to serve', to: 'cloud' },
-        { label: 'beer arrival rate', from: 'registered order', to: 'pub cellar' },
-        { label: 'order rate', from: 'cloud', to: 'registered order' }],
+        { label: 'incoming orders', from: 'cloud', to: 'backlog', from_xy: [480, 80], to_xy: [880, 80], valve_xy: [680, 80] },
+        { label: 'orders filled', from: 'backlog', to: 'cloud', from_xy: [880, 80], to_xy: [1280, 80], valve_xy: [1080, 80] },
+        { label: 'orders placed', from: 'cloud', to: 'cases on order', from_xy: [80, 330], to_xy: [380, 330], valve_xy: [230, 330] },
+        { label: 'arrivals', from: 'cases on order', to: 'inventory', from_xy: [380, 330], to_xy: [700, 330], valve_xy: [540, 330] },
+        { label: 'shipments', from: 'inventory', to: 'cloud', from_xy: [700, 330], to_xy: [1010, 330], valve_xy: [855, 330] },
+        { label: 'cost per week', from: 'cloud', to: 'total cost', from_xy: [1100, 560], to_xy: [1520, 560], valve_xy: [1310, 560] }],
       connectors: [
-        { from: 'arrival plan by week', to: 'coming in rate' },
-        { from: 'pub cellar', to: 'cost rate' }, { from: 'waiting to serve', to: 'cost rate' },
-        { from: 'pub customers', to: 'serving rate' }, { from: 'pub cellar', to: 'serving rate' },
-        { from: 'pub customers', to: 'failed-to-serve rate' }, { from: 'serving rate', to: 'failed-to-serve rate' },
-        { from: 'serving rate', to: 'consumption rate' }, { from: 'catch up rate', to: 'consumption rate' },
-        { from: 'pub cellar', to: 'catch up rate' }, { from: 'waiting to serve', to: 'catch up rate' },
-        { from: 'player decision', to: 'order rate' },
-        { from: 'wholesaler provision capacity', to: 'beer arrival rate' }, { from: 'registered order', to: 'beer arrival rate' }],
+        { from: 'customer demand', to: 'incoming orders' },
+        { from: 'order decision', to: 'orders placed' },
+        { from: 'wholesaler\'s capacity', to: 'arrivals' }, { from: 'cases on order', to: 'arrivals' }, { from: 'delivery delay', to: 'arrivals' },
+        { from: 'inventory', to: 'shipments' }, { from: 'backlog', to: 'shipments' }, { from: 'shipments', to: 'orders filled' },
+        { from: 'inventory', to: 'cost per week' }, { from: 'backlog', to: 'cost per week' },
+        { from: 'holding cost per case', to: 'cost per week' }, { from: 'backlog cost per case', to: 'cost per week' }],
       junctions: []
     },
-    inputs: ['player decision (how many kegs to order)', 'arrival plan by week (how many customers come)', 'wholesaler provision capacity (what the wholesaler can send)'],
+    inputs: ['order decision (how many cases to order)', 'customer demand (how many cases customers order each week)', 'wholesaler\'s capacity (what the wholesaler can send)'],
     items: [
-      { id: 'S1', kind: 'stock', what: 'pub cellar: kegs on hand', names: ['cellar', 'inventory', 'stock', 'kegs in stock'], level: 'required' },
-      { id: 'S2', kind: 'stock', what: 'waiting to serve: customers owed a keg (the backlog)', names: ['backlog', 'customers waiting', 'unfilled orders', 'kegs owed'], level: 'required' },
-      { id: 'S3', kind: 'stock', what: 'registered order: kegs ordered but not yet arrived, including any the wholesaler holds on back order (the supply line)', names: ['kegs on order', 'on order', 'supply line', 'in transit', 'kegs on the way'], level: 'required' },
-      { id: 'S4', kind: 'stock', what: 'cost: the total cost so far', names: ['total cost', 'cumulative cost', 'cost so far'], level: 'required' },
-      { id: 'S5', kind: 'stock', what: 'pub customers: the customers in the pub this week, before they are served or left waiting', names: ['customers', 'customers in the pub', 'demand this week'], level: 'important' },
-      { id: 'F1', kind: 'flow', what: 'order rate: fills the registered order (S3)', names: ['orders', 'ordering', 'orders placed'], level: 'required' },
-      { id: 'F2', kind: 'flow', what: 'beer arrival rate: drains the registered order (S3) into the cellar (S1)', names: ['deliveries', 'arrivals', 'receiving'], level: 'required' },
-      { id: 'F3', kind: 'flow', what: 'coming in rate: customers arriving (fills S5)', names: ['arrivals of customers', 'customer demand', 'incoming customers'], level: 'required' },
-      { id: 'F4', kind: 'flow', what: 'serving rate: customers served this week (drains S5)', names: ['serving', 'sales', 'customers served'], level: 'required' },
-      { id: 'F5', kind: 'flow', what: 'failed-to-serve rate: customers not served move from S5 into the backlog (S2)', names: ['unserved customers', 'shortfall', 'left waiting'], level: 'required' },
-      { id: 'F6', kind: 'flow', what: 'catch up rate: waiting customers served later (drains S2)', names: ['backlog served', 'catching up', 'orders filled late'], level: 'required' },
-      { id: 'F7', kind: 'flow', what: 'consumption rate: kegs leaving the cellar (drains S1), equal to serving plus catching up', names: ['shipments', 'kegs served', 'kegs out'], level: 'required' },
-      { id: 'F8', kind: 'flow', what: 'cost rate: the cost added each week (fills S4)', names: ['weekly cost', 'cost per week', 'cost increase'], level: 'required' },
-      { id: 'A1', kind: 'auxiliary', what: 'arrival plan by week: how many customers come (an outside input)', names: ['customer demand', 'demand pattern'], level: 'important' },
-      { id: 'A2', kind: 'auxiliary', what: 'wholesaler provision capacity: what the wholesaler can send (an outside input)', names: ['wholesaler stock', 'supplier capacity'], level: 'important' },
-      { id: 'A3', kind: 'auxiliary', what: 'player decision: how many kegs to order (an outside input)', names: ['order decision', 'my order'], level: 'important' },
-      { id: 'L1', kind: 'link', what: 'player decision (A3) informs the order rate (F1)', level: 'important' },
-      { id: 'L2', kind: 'link', what: 'registered order (S3) informs the beer arrival rate (F2)', level: 'required' },
-      { id: 'L3', kind: 'link', what: 'wholesaler provision capacity (A2) informs the beer arrival rate (F2): it limits what arrives, and the rest stays in S3', level: 'required' },
-      { id: 'L4', kind: 'link', what: 'arrival plan (A1) informs the coming in rate (F3)', level: 'important' },
-      { id: 'L5', kind: 'link', what: 'pub cellar (S1) informs the serving rate (F4): you can serve only what you have', level: 'required' },
-      { id: 'L6', kind: 'link', what: 'pub customers (S5) inform the serving rate (F4)', level: 'important' },
-      { id: 'L7', kind: 'link', what: 'pub customers (S5) and the serving rate (F4) inform the failed-to-serve rate (F5)', level: 'important' },
-      { id: 'L8', kind: 'link', what: 'waiting to serve (S2) informs the catch up rate (F6)', level: 'required' },
-      { id: 'L9', kind: 'link', what: 'pub cellar (S1) informs the catch up rate (F6)', level: 'required' },
-      { id: 'L10', kind: 'link', what: 'serving rate (F4) and catch up rate (F6) inform the consumption rate (F7)', level: 'important' },
-      { id: 'L11', kind: 'link', what: 'pub cellar (S1) informs the cost rate (F8): each keg in the cellar costs £0.50 a week', level: 'required' },
-      { id: 'L12', kind: 'link', what: 'waiting to serve (S2) informs the cost rate (F8): each keg owed costs £1 a week', level: 'required' },
-      { id: 'O1', kind: 'auxiliary', what: 'a delivery time (three weeks) informing the beer arrival rate (F2)', names: ['delivery delay', 'lead time'], level: 'optional' },
-      { id: 'O2', kind: 'link', what: 'catch up rate (F6) informs the serving rate (F4): waiting customers are served first', level: 'optional' }
+      { id: 'S1', kind: 'stock', what: 'inventory: cases on hand', names: ['stock', 'cases in stock', 'store inventory'], level: 'required' },
+      { id: 'S2', kind: 'stock', what: 'backlog: customer orders received and not yet filled (customers waiting for a case)', names: ['unfilled orders', 'customers waiting', 'cases owed', 'order backlog'], level: 'required' },
+      { id: 'S3', kind: 'stock', what: 'cases on order: cases ordered but not yet arrived, including any the wholesaler holds on back order (the supply line)', names: ['on order', 'supply line', 'in transit', 'cases on the way'], level: 'required' },
+      { id: 'S4', kind: 'stock', what: 'total cost: the cost so far', names: ['cumulative cost', 'cost so far'], level: 'required' },
+      { id: 'F1', kind: 'flow', what: 'orders placed: fills the cases on order (S3)', names: ['orders', 'ordering', 'order rate'], level: 'required' },
+      { id: 'F2', kind: 'flow', what: 'arrivals: drains the cases on order (S3) into the inventory (S1)', names: ['deliveries', 'receiving', 'acquisition'], level: 'required' },
+      { id: 'F3', kind: 'flow', what: 'incoming orders: customer orders arriving (fills S2)', names: ['new orders', 'customer orders', 'order rate of customers'], level: 'required' },
+      { id: 'F4', kind: 'flow', what: 'orders filled: customer orders filled (drains S2)', names: ['order fulfilment', 'orders delivered', 'deliveries to customers'], level: 'required' },
+      { id: 'F5', kind: 'flow', what: 'shipments: cases leaving the inventory to customers (drains S1); every case shipped fills one order', names: ['sales', 'cases shipped', 'cases out'], level: 'required' },
+      { id: 'F6', kind: 'flow', what: 'cost per week: the cost added each week (fills S4)', names: ['weekly cost', 'cost rate', 'cost increase'], level: 'required' },
+      { id: 'A1', kind: 'auxiliary', what: 'customer demand: how many cases customers order each week (an outside input)', names: ['demand', 'demand pattern'], level: 'important' },
+      { id: 'A2', kind: 'auxiliary', what: 'wholesaler\'s capacity: what the wholesaler can send (an outside input)', names: ['wholesaler stock', 'supplier capacity'], level: 'important' },
+      { id: 'A3', kind: 'auxiliary', what: 'order decision: how many cases to order (an outside input)', names: ['player decision', 'my order'], level: 'important' },
+      { id: 'L1', kind: 'link', what: 'order decision (A3) informs the orders placed (F1)', level: 'important' },
+      { id: 'L2', kind: 'link', what: 'cases on order (S3) inform the arrivals (F2)', level: 'required' },
+      { id: 'L3', kind: 'link', what: 'wholesaler\'s capacity (A2) informs the arrivals (F2): it limits what arrives, and the rest stays in S3', level: 'required' },
+      { id: 'L4', kind: 'link', what: 'customer demand (A1) informs the incoming orders (F3)', level: 'important' },
+      { id: 'L5', kind: 'link', what: 'inventory (S1) informs the shipments (F5): you can ship only what you have', level: 'required' },
+      { id: 'L6', kind: 'link', what: 'backlog (S2) informs the shipments (F5): you ship what customers have ordered', level: 'required' },
+      { id: 'L7', kind: 'link', what: 'shipments (F5) inform the orders filled (F4): each case shipped fills an order', level: 'important' },
+      { id: 'L8', kind: 'link', what: 'inventory (S1) informs the cost per week (F6): each case in inventory costs £0.50 a week', level: 'required' },
+      { id: 'L9', kind: 'link', what: 'backlog (S2) informs the cost per week (F6): each case on backlog costs £1 a week', level: 'required' },
+      { id: 'O1', kind: 'auxiliary', what: 'delivery delay: the three weeks a delivery takes, informing the arrivals (F2)', names: ['delivery time', 'lead time'], level: 'optional' },
+      { id: 'O2', kind: 'auxiliary', what: 'holding cost per case: £0.50 a week, informing the cost per week (F6)', names: ['inventory cost per case', 'storage cost'], level: 'optional' },
+      { id: 'O3', kind: 'auxiliary', what: 'backlog cost per case: £1 a week, informing the cost per week (F6)', names: ['penalty per case', 'cost per case owed'], level: 'optional' }
     ],
     variants: [
-      'The registered order (S3) may be drawn as two or more stocks in a row (for example "on back order at the wholesaler" and "on the road"), with flows between them. This counts as S3, F2 and L2; the capacity limit (L3) then acts on the flow out of the first of them.',
-      'Pub customers (S5) may be left out, with the coming in rate flowing straight into the backlog (S2) and one flow out of the backlog for all customers served. This counts as S5, F3, F4, F5 and F6, provided the cellar informs that outflow.',
-      'The cellar may be drained by two flows, one for each kind of serving, instead of one consumption rate (F7) informed by both. This counts as F7 and L10.',
-      'The two cost rates (£0.50 and £1) may be drawn as constants informing the cost rate (F8). They are welcome, not required.',
-      'A learner may model the player\'s decision instead of treating it as an input, for example with links from the cellar, the backlog or the registered order into it. This is not an error and is not marked: comment on it as an extra. Leaving out a link from the registered order (S3) to such a decision is what most players of this game do, so if they model a decision without it, say so as an observation, not a fault.'
+      'The cases on order (S3) may be drawn as two or more stocks in a row (for example "on back order at the wholesaler" and "in transit"), with flows between them. This counts as S3, F2 and L2; the capacity limit (L3) then acts on the flow out of the first of them.',
+      'The tie between shipments (F5) and orders filled (F4) may be drawn the other way: orders filled informed by the inventory and the backlog, and the shipments informed by the orders filled. This counts as L5, L6 and L7.',
+      'The incoming orders (F3) may also inform the shipments (F5), since this week\'s orders can be filled this week. This is correct.',
+      'The three constants (O1-O3) are welcome, not required. Costs written into the cost per week without them are correct.',
+      'A learner may model the player\'s decision instead of treating it as an input, for example with links from the inventory, the backlog or the cases on order into it. This is not an error and is not marked: comment on it as an extra. Leaving out a link from the cases on order (S3) to such a decision is what most players of this game do, so if they model a decision without it, say so as an observation, not a fault.'
     ]
   },
   wom: null

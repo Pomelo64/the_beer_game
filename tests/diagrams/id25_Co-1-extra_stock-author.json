@@ -1,0 +1,260 @@
+{
+ "stocks": [
+  {
+   "label": "waiting customer orders",
+   "x": 880,
+   "y": 80
+  },
+  {
+   "label": "ordered cases",
+   "x": 380,
+   "y": 330
+  },
+  {
+   "label": "inventory",
+   "x": 700,
+   "y": 330
+  },
+  {
+   "label": "total cost",
+   "x": 1193,
+   "y": 568
+  },
+  {
+   "label": "orders received",
+   "x": 702,
+   "y": 91
+  }
+ ],
+ "auxiliaries": [
+  {
+   "label": "customer order schedule",
+   "x": 680,
+   "y": -50
+  },
+  {
+   "label": "order decision",
+   "x": 230,
+   "y": 460
+  },
+  {
+   "label": "wholesaler's capacity",
+   "x": 540,
+   "y": 460
+  },
+  {
+   "label": "delivery delay",
+   "x": 540,
+   "y": 200
+  },
+  {
+   "label": "holding cost per case",
+   "x": 908,
+   "y": 709
+  },
+  {
+   "label": "backlog cost per case",
+   "x": 1019,
+   "y": 709
+  }
+ ],
+ "clouds": [
+  {
+   "label": "cloud",
+   "x": 480,
+   "y": 80
+  },
+  {
+   "label": "cloud",
+   "x": 1280,
+   "y": 80
+  },
+  {
+   "label": "cloud",
+   "x": 80,
+   "y": 330
+  },
+  {
+   "label": "cloud",
+   "x": 1010,
+   "y": 330
+  },
+  {
+   "label": "cloud",
+   "x": 708,
+   "y": 565
+  }
+ ],
+ "flows": [
+  {
+   "label": "order assessment rate",
+   "from": "orders received",
+   "to": "waiting customer orders",
+   "from_xy": [
+    702,
+    91
+   ],
+   "to_xy": [
+    880,
+    80
+   ],
+   "valve_xy": [
+    791,
+    90
+   ]
+  },
+  {
+   "label": "customer order fulfillment rate",
+   "from": "waiting customer orders",
+   "to": "cloud",
+   "from_xy": [
+    880,
+    80
+   ],
+   "to_xy": [
+    1280,
+    80
+   ],
+   "valve_xy": [
+    1080,
+    80
+   ]
+  },
+  {
+   "label": "orders placed",
+   "from": "cloud",
+   "to": "ordered cases",
+   "from_xy": [
+    80,
+    330
+   ],
+   "to_xy": [
+    380,
+    330
+   ],
+   "valve_xy": [
+    230,
+    330
+   ]
+  },
+  {
+   "label": "arrivals",
+   "from": "ordered cases",
+   "to": "inventory",
+   "from_xy": [
+    380,
+    330
+   ],
+   "to_xy": [
+    700,
+    330
+   ],
+   "valve_xy": [
+    540,
+    330
+   ]
+  },
+  {
+   "label": "shipments",
+   "from": "inventory",
+   "to": "cloud",
+   "from_xy": [
+    700,
+    330
+   ],
+   "to_xy": [
+    1010,
+    330
+   ],
+   "valve_xy": [
+    855,
+    330
+   ]
+  },
+  {
+   "label": "cost per week",
+   "from": "cloud",
+   "to": "total cost",
+   "from_xy": [
+    708,
+    565
+   ],
+   "to_xy": [
+    1193,
+    568
+   ],
+   "valve_xy": [
+    933,
+    568
+   ]
+  },
+  {
+   "label": "customer order rate",
+   "from": "cloud",
+   "to": "orders received",
+   "from_xy": [
+    480,
+    80
+   ],
+   "to_xy": [
+    702,
+    91
+   ],
+   "valve_xy": [
+    582,
+    83
+   ]
+  }
+ ],
+ "connectors": [
+  {
+   "from": "holding cost per case",
+   "to": "cost per week"
+  },
+  {
+   "from": "wholesaler's capacity",
+   "to": "arrivals"
+  },
+  {
+   "from": "customer order fulfillment rate",
+   "to": "shipments"
+  },
+  {
+   "from": "delivery delay",
+   "to": "arrivals"
+  },
+  {
+   "from": "waiting customer orders",
+   "to": "cost per week"
+  },
+  {
+   "from": "ordered cases",
+   "to": "arrivals"
+  },
+  {
+   "from": "backlog cost per case",
+   "to": "cost per week"
+  },
+  {
+   "from": "inventory",
+   "to": "cost per week"
+  },
+  {
+   "from": "waiting customer orders",
+   "to": "customer order fulfillment rate"
+  },
+  {
+   "from": "inventory",
+   "to": "customer order fulfillment rate"
+  },
+  {
+   "from": "order decision",
+   "to": "orders placed"
+  },
+  {
+   "from": "customer order schedule",
+   "to": "customer order rate"
+  }
+ ],
+ "junctions": []
+}

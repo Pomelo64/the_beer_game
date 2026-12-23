@@ -1,322 +1,237 @@
 {
  "stocks": [
   {
-   "label": "arrived customers",
-   "x": 329,
-   "y": 165
+   "label": "waiting customer orders",
+   "x": 880,
+   "y": 80
   },
   {
-   "label": "served customers",
-   "x": 619,
-   "y": 165
+   "label": "ordered cases",
+   "x": 380,
+   "y": 330
   },
   {
-   "label": "waiting customers",
-   "x": 478,
-   "y": 42
-  },
-  {
-   "label": "orders",
-   "x": 277,
-   "y": 323
-  },
-  {
-   "label": "deliverables",
-   "x": 484,
-   "y": 318
-  },
-  {
-   "label": "pub cellar",
-   "x": 708,
-   "y": 323
+   "label": "inventory",
+   "x": 700,
+   "y": 330
   },
   {
    "label": "total cost",
-   "x": 349,
-   "y": 591
+   "x": 1193,
+   "y": 568
   },
   {
-   "label": "wholesaler",
-   "x": 71,
-   "y": 325
+   "label": "served customers",
+   "x": 1260,
+   "y": 82
   }
  ],
  "auxiliaries": [
   {
-   "label": "exogenous game setup",
-   "x": 29,
-   "y": 244
+   "label": "customer order schedule",
+   "x": 680,
+   "y": -50
   },
   {
-   "label": "wholesaler capacity of provsion",
-   "x": 314,
-   "y": 433
+   "label": "order decision",
+   "x": 230,
+   "y": 460
   },
   {
-   "label": "delay factor",
-   "x": 514,
-   "y": 543
+   "label": "wholesaler's capacity",
+   "x": 540,
+   "y": 460
   },
   {
-   "label": "player decision",
-   "x": 85,
-   "y": 433
+   "label": "delivery delay",
+   "x": 540,
+   "y": 200
+  },
+  {
+   "label": "holding cost per case",
+   "x": 908,
+   "y": 709
+  },
+  {
+   "label": "backlog cost per case",
+   "x": 1019,
+   "y": 709
   }
  ],
  "clouds": [
   {
    "label": "cloud",
-   "x": 106,
-   "y": 165
+   "x": 480,
+   "y": 80
   },
   {
    "label": "cloud",
-   "x": 938,
-   "y": 323
+   "x": 80,
+   "y": 330
   },
   {
    "label": "cloud",
-   "x": 10,
-   "y": 590
+   "x": 1010,
+   "y": 330
   },
   {
    "label": "cloud",
-   "x": -129,
-   "y": 326
+   "x": 708,
+   "y": 565
   }
  ],
  "flows": [
   {
-   "label": "serving rate",
-   "from": "arrived customers",
-   "to": "served customers",
-   "from_xy": [
-    329,
-    165
-   ],
-   "to_xy": [
-    619,
-    165
-   ],
-   "valve_xy": [
-    474,
-    165
-   ]
-  },
-  {
-   "label": "failurre rate",
-   "from": "arrived customers",
-   "to": "waiting customers",
-   "from_xy": [
-    329,
-    165
-   ],
-   "to_xy": [
-    478,
-    42
-   ],
-   "valve_xy": [
-    404,
-    104
-   ]
-  },
-  {
-   "label": "catchup rate",
-   "from": "waiting customers",
-   "to": "served customers",
-   "from_xy": [
-    478,
-    42
-   ],
-   "to_xy": [
-    619,
-    165
-   ],
-   "valve_xy": [
-    549,
-    104
-   ]
-  },
-  {
-   "label": "customer arrival rrate",
+   "label": "customer order rate",
    "from": "cloud",
-   "to": "arrived customers",
+   "to": "waiting customer orders",
    "from_xy": [
-    106,
-    165
+    480,
+    80
    ],
    "to_xy": [
-    329,
-    165
+    880,
+    80
    ],
    "valve_xy": [
-    218,
-    165
+    680,
+    80
    ]
   },
   {
-   "label": "orderr fulfill rate",
-   "from": "orders",
-   "to": "deliverables",
+   "label": "orders placed",
+   "from": "cloud",
+   "to": "ordered cases",
    "from_xy": [
-    277,
-    323
+    80,
+    330
    ],
    "to_xy": [
-    484,
-    318
+    380,
+    330
    ],
    "valve_xy": [
-    373,
-    322
+    230,
+    330
    ]
   },
   {
-   "label": "delivery rate",
-   "from": "deliverables",
-   "to": "pub cellar",
+   "label": "arrivals",
+   "from": "ordered cases",
+   "to": "inventory",
    "from_xy": [
-    484,
-    318
+    380,
+    330
    ],
    "to_xy": [
-    708,
-    323
+    700,
+    330
    ],
    "valve_xy": [
-    601,
-    323
+    540,
+    330
    ]
   },
   {
-   "label": "consumption rate",
-   "from": "pub cellar",
+   "label": "shipments",
+   "from": "inventory",
    "to": "cloud",
    "from_xy": [
-    708,
-    323
+    700,
+    330
    ],
    "to_xy": [
-    938,
-    323
+    1010,
+    330
    ],
    "valve_xy": [
-    823,
-    323
+    855,
+    330
    ]
   },
   {
-   "label": "cost rate",
+   "label": "cost per week",
    "from": "cloud",
    "to": "total cost",
    "from_xy": [
-    10,
-    590
+    708,
+    565
    ],
    "to_xy": [
-    349,
-    591
+    1193,
+    568
    ],
    "valve_xy": [
-    180,
-    591
+    933,
+    568
    ]
   },
   {
-   "label": "distributor provision rrate",
-   "from": "cloud",
-   "to": "wholesaler",
+   "label": "customer order fulfillment rate",
+   "from": "waiting customer orders",
+   "to": "served customers",
    "from_xy": [
-    -129,
-    326
+    880,
+    80
    ],
    "to_xy": [
-    71,
-    325
+    1260,
+    82
    ],
    "valve_xy": [
-    -51,
-    326
-   ]
-  },
-  {
-   "label": "keg order rate",
-   "from": "wholesaler",
-   "to": "orders",
-   "from_xy": [
-    71,
-    325
-   ],
-   "to_xy": [
-    277,
-    323
-   ],
-   "valve_xy": [
-    159,
-    324
+    1062,
+    80
    ]
   }
  ],
  "connectors": [
   {
-   "from": "serving rate",
-   "to": "consumption rate"
+   "from": "inventory",
+   "to": "customer order fulfillment rate"
   },
   {
-   "from": "pub cellar",
-   "to": "cost rate"
+   "from": "order decision",
+   "to": "orders placed"
   },
   {
-   "from": "consumption rate",
-   "to": "cost rate"
+   "from": "customer order schedule",
+   "to": "customer order rate"
   },
   {
-   "from": "waiting customers",
-   "to": "cost rate"
+   "from": "holding cost per case",
+   "to": "cost per week"
   },
   {
-   "from": "exogenous game setup",
-   "to": "customer arrival rrate"
+   "from": "wholesaler's capacity",
+   "to": "arrivals"
   },
   {
-   "from": "wholesaler capacity of provsion",
-   "to": "orderr fulfill rate"
+   "from": "customer order fulfillment rate",
+   "to": "shipments"
   },
   {
-   "from": "delay factor",
-   "to": "delivery rate"
+   "from": "delivery delay",
+   "to": "arrivals"
   },
   {
-   "from": "arrived customers",
-   "to": "serving rate"
+   "from": "waiting customer orders",
+   "to": "cost per week"
   },
   {
-   "from": "pub cellar",
-   "to": "serving rate"
+   "from": "ordered cases",
+   "to": "arrivals"
   },
   {
-   "from": "serving rate",
-   "to": "failurre rate"
+   "from": "backlog cost per case",
+   "to": "cost per week"
   },
   {
-   "from": "arrived customers",
-   "to": "failurre rate"
+   "from": "inventory",
+   "to": "cost per week"
   },
   {
-   "from": "pub cellar",
-   "to": "catchup rate"
-  },
-  {
-   "from": "waiting customers",
-   "to": "catchup rate"
-  },
-  {
-   "from": "catchup rate",
-   "to": "consumption rate"
-  },
-  {
-   "from": "player decision",
-   "to": "keg order rate"
+   "from": "waiting customer orders",
+   "to": "customer order fulfillment rate"
   }
  ],
  "junctions": []

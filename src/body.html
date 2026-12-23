@@ -2,49 +2,50 @@
   <header class="top">
     <div>
       <h1>Beer Game Lab</h1>
-      <span class="tag" id="tag">One player, running the pub.</span>
+      <span class="tag" id="tag">One player, running the retailer.</span>
     </div>
     <div class="top-stats" id="topStats" hidden>
       <span>Week <b id="wk">1</b></span>
       <span class="st-plain">Cost so far <b id="totC">£0</b></span>
       <span class="st-wom" hidden>Customers served <b id="tot">0</b></span>
       <span class="st-wom" hidden>Turned away <b id="totT">0</b></span>
-      <span class="st-wom" hidden>Kegs sent back <b id="totW">0</b></span>
+      <span class="st-wom" hidden>Cases sent back <b id="totW">0</b></span>
       <span class="why-cost" id="whyCost" aria-live="polite"></span>
     </div>
   </header>
   <div class="tabs" id="tabs" role="tablist" aria-label="View" hidden>
-    <button type="button" role="tab" id="tabGame" aria-selected="true">Run your pub</button>
-    <button type="button" role="tab" id="tabModel" aria-selected="false">Model your pub</button>
+    <button type="button" role="tab" id="tabGame" aria-selected="true">Run your store</button>
+    <button type="button" role="tab" id="tabModel" aria-selected="false">Model your store</button>
   </div>
 
   <section id="intro">
     <div class="panel brief">
-      <h2>You run a pub</h2>
-      <p>Each week customers come in, and each wants one keg of beer. You serve them from your cellar and order more from your wholesaler. One mug on screen is one keg.</p>
+      <h2>You run a store</h2>
+      <p>This is a version of the Beer Game. You are the retailer at the end of a beer supply chain. Each week customers order cases of beer, one case each. You ship their cases from your inventory and order more from your wholesaler. One box on screen is one case.</p>
       <p class="before"><b>Before you start.</b> Anyone can play the game. To do the exercise that follows it, you need the basics of stock-and-flow diagrams: what a stock is, what a flow is, and how information links connect them. This app gives you practice in using them. It does not teach them from the beginning.</p>
-      <fieldset class="pick">
+      <!-- The word-of-mouth game is hidden for now; its code is kept. -->
+      <fieldset class="pick" hidden>
         <legend>Choose a game</legend>
         <label><input type="radio" name="mode" value="plain" checked> <span><b>The supply game</b><small>Customers wait for their beer. Keep your costs low.</small></span></label>
         <label><input type="radio" name="mode" value="wom"> <span><b>Word of mouth</b><small>Customers do not wait, and they talk. Serve as many as you can.</small></span></label>
       </fieldset>
       <ul class="rules" id="rulesPlain">
-        <li>Your wholesaler gets your order at once and tells you what it can send. Delivery then takes time: kegs you order now reach you three weeks later, if the wholesaler has them.</li>
-        <li>A keg sitting in your cellar costs <b>£0.50</b> a week.</li>
-        <li>A customer you cannot serve waits. Each keg you owe a customer costs <b>£1</b> a week, and you still have to supply it.</li>
-        <li>These are the only two costs. Placing an order is free, and so are the kegs themselves.</li>
-        <li>Your one decision each week is how many kegs to order. <b>Keep your total cost low.</b></li>
+        <li>Your wholesaler gets your order at once and tells you what it can send. Delivery then takes time: cases you order now reach you three weeks later, if the wholesaler has them.</li>
+        <li>A case sitting in your inventory costs <b>£0.50</b> a week.</li>
+        <li>A customer order you cannot fill goes on your backlog. Customers never cancel: they wait. Each case on backlog costs <b>£1</b> a week, and you still have to ship it.</li>
+        <li>These are the only two costs. Placing an order is free, and so are the cases themselves.</li>
+        <li>Your one decision each week is how many cases to order. <b>Keep your total cost low.</b></li>
         <li>The game runs for up to 50 weeks.</li>
       </ul>
       <ul class="rules" id="rulesWom" hidden>
-        <li>Your wholesaler gets your order at once and tells you what it can send. Delivery then takes time: kegs you order now reach you three weeks later, if the wholesaler has them.</li>
-        <li>Your cellar holds <b>20 kegs</b>. Kegs from a delivery that do not fit are sent back.</li>
+        <li>Your wholesaler gets your order at once and tells you what it can send. Delivery then takes time: cases you order now reach you three weeks later, if the wholesaler has them.</li>
+        <li>Your inventory holds <b>20 cases</b>. Cases from a delivery that do not fit are sent back.</li>
         <li>A customer you cannot serve does not wait. They leave, and they tell others.</li>
-        <li>Word gets around. A pub that serves everyone draws a bigger crowd. A pub that turns people away draws a smaller one.</li>
-        <li>There is no money in this game. Your one decision each week is how many kegs to order. <b>Serve as many customers as you can.</b></li>
+        <li>Word gets around. A store that serves everyone draws a bigger crowd. A store that turns people away draws a smaller one.</li>
+        <li>There is no money in this game. Your one decision each week is how many cases to order. <b>Serve as many customers as you can.</b></li>
         <li>The game runs for up to 50 weeks.</li>
       </ul>
-      <div class="order-row"><button class="btn" id="startBtn" type="button">Open the pub</button></div>
+      <div class="order-row"><button class="btn" id="startBtn" type="button">Open the store</button></div>
     </div>
   </section>
 
@@ -54,7 +55,7 @@
       <button class="btn ghost small" id="tourBtn" type="button"><span aria-hidden="true">💬</span> Show me around</button>
     </div>
     <div id="chainPlay"></div>
-    <!-- The earlier "Your pub" view. Hidden for good; kept because the wholesaler's message is written here. -->
+    <!-- The earlier "Your store" view. Hidden for good; kept because the wholesaler's message is written here. -->
     <div class="lane" id="lane" hidden>
       <div class="zone far" id="zWho">
         <div class="zone-top"><span class="zone-name">Wholesaler</span><span aria-hidden="true">🚚</span></div>
@@ -73,8 +74,8 @@
         <div class="tok" id="tS1"></div>
       </div>
       <div class="zone mine" id="zCel">
-        <div class="zone-top"><span class="zone-name">Your cellar</span><span class="zone-n num" id="nCel">0</span></div>
-        <div class="zone-hint">Kegs in stock, of the most it holds</div>
+        <div class="zone-top"><span class="zone-name">Your inventory</span><span class="zone-n num" id="nCel">0</span></div>
+        <div class="zone-hint">Cases in stock</div>
         <div class="tok" id="tCel"></div>
       </div>
       <div class="zone cust" id="zCus">
@@ -95,12 +96,12 @@
         <div class="rates" id="rates"></div>
       </div>
       <div class="panel" id="panelOrder">
-        <h3 id="orderHead">How many kegs do you order?</h3>
+        <h3 id="orderHead">How many cases do you order?</h3>
         <div class="order-row">
           <div class="stepper">
-            <button type="button" id="less" aria-label="One keg fewer">−</button>
+            <button type="button" id="less" aria-label="One case fewer">−</button>
             <input id="order" type="number" min="0" max="99" step="1" value="4" inputmode="numeric" aria-labelledby="orderHead">
-            <button type="button" id="more" aria-label="One keg more">+</button>
+            <button type="button" id="more" aria-label="One case more">+</button>
           </div>
           <button class="btn" id="sendBtn" type="button">Send order</button>
         </div>
@@ -132,7 +133,7 @@
 
   <section id="model" hidden>
     <div class="playbar">
-      <h2>Model your pub</h2>
+      <h2>Model your store</h2>
       <span class="note" id="modelWhen"></span>
     </div>
     <div class="panel">
@@ -148,8 +149,8 @@
       <summary>Your reference mode: the pattern your diagram should help explain</summary>
       <div class="pair">
         <div>
-          <h3>Customers and orders</h3>
-          <div class="legend"><span class="l-dem"><i></i>Customers who came</span><span class="l-pub"><i></i>You ordered</span></div>
+          <h3>Customer orders and yours</h3>
+          <div class="legend"><span class="l-dem"><i></i>Customers ordered</span><span class="l-pub"><i></i>You ordered</span></div>
           <div class="chart" id="cRefOrders"></div>
         </div>
         <div>
@@ -235,7 +236,7 @@
 
   <section id="results" hidden>
     <div class="panel">
-      <h2>How your pub did</h2>
+      <h2>How your store did</h2>
       <div id="story"></div>
       <div class="said">
         <h3>What you wrote before seeing this</h3>
@@ -243,7 +244,7 @@
         <p class="said-ai" id="saidAi" aria-live="polite"></p>
       </div>
       <div class="callout">
-        <p><b>Modelling your pub can help you understand these problems better.</b> Your results, below and in the <b>Model your pub</b> tab, are your <i>reference mode</i>: the pattern over time your diagram should help explain. The diagram will not run, since it has no equations, but it can show which stocks, flows and links lie behind what you saw: customers waiting, kegs arriving weeks after you ordered them, and your cost climbing.</p>
+        <p><b>Modelling your store can help you understand these problems better.</b> Your results, below and in the <b>Model your store</b> tab, are your <i>reference mode</i>: the pattern over time your diagram should help explain. The diagram will not run, since it has no equations, but it can show which stocks, flows and links lie behind what you saw: orders waiting on your backlog, cases arriving weeks after you ordered them, and your cost climbing.</p>
         <div class="order-row"><button class="btn" id="modelBtn" type="button">Make sense of it!</button></div>
       </div>
     </div>
@@ -252,8 +253,8 @@
       <h2>Your results, week by week</h2>
       <div class="pair">
         <div>
-          <h3>Customers and orders</h3>
-          <div class="legend"><span class="l-dem"><i></i>Customers who came</span><span class="l-pub"><i></i>You ordered</span></div>
+          <h3>Customer orders and yours</h3>
+          <div class="legend"><span class="l-dem"><i></i>Customers ordered</span><span class="l-pub"><i></i>You ordered</span></div>
           <div class="chart" id="cMineOrders"></div>
         </div>
         <div>
@@ -266,7 +267,7 @@
 
     <details class="panel fold">
       <summary>See the whole chain</summary>
-      <p>Your orders went to a wholesaler, who ordered from a distributor, who ordered from a brewery. Replay the game and watch all four.</p>
+      <p>Your orders went to a wholesaler, who ordered from a distributor, who ordered from a factory. Replay the game and watch all four.</p>
       <div class="replay">
         <button class="btn" id="playBtn" type="button">Play</button>
         <input id="scrub" type="range" min="1" max="36" value="36" step="1" aria-label="Week">
@@ -275,8 +276,8 @@
       <div id="chainReplay"></div>
       <h3>Orders placed each week</h3>
       <div class="legend">
-        <span class="l-dem"><i></i>Customers</span><span class="l-pub"><i></i>Pub (you)</span>
-        <span class="l-who"><i></i>Wholesaler</span><span class="l-dis"><i></i>Distributor</span><span class="l-bre"><i></i>Brewery</span>
+        <span class="l-dem"><i></i>Customers</span><span class="l-pub"><i></i>Retailer (you)</span>
+        <span class="l-who"><i></i>Wholesaler</span><span class="l-dis"><i></i>Distributor</span><span class="l-bre"><i></i>Factory</span>
       </div>
       <div class="chart" id="cChain"></div>
       <h3>Stock in the selected week</h3>
@@ -284,7 +285,7 @@
       <div class="bars" id="bars"></div>
     </details>
 
-    <div class="order-row results-end"><button class="btn ghost" id="againBtn" type="button">Play again</button><button class="btn ghost" id="homeBtn" type="button">Choose another game</button></div>
+    <div class="order-row results-end"><button class="btn ghost" id="againBtn" type="button">Play again</button><button class="btn ghost" id="homeBtn" type="button">Back to the start</button></div>
   </section>
 
   <footer class="credit">Idea and design by Shahin Ashkiani. Code written by Claude (Anthropic) under his supervision.</footer>

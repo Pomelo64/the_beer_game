@@ -16,12 +16,12 @@
    result.status: 'done' | 'unread' (an element was left unread twice: no verdicts) | 'error'.
    result.calls and result.raw hold what each AI call was sent back and cost, for testing. */
 const Evaluate = (function () {
-  const SETTINGS = { reading: { temperature: 0, maxTokens: 2500 }, wording: { temperature: null, maxTokens: 1800 } };
+  const SETTINGS = { reading: { temperature: 0, maxTokens: 2500 }, wording: { temperature: null, maxTokens: 4000 } };
 
   const MAP_SYSTEM = [
-    'You read a learner\'s stock-and-flow diagram of a pub supply game and say which CONCEPT of the game each of the learner\'s elements stands for.',
+    'You read a learner\'s stock-and-flow diagram of the retailer in a one-player Beer Game and say which CONCEPT of the game each of the learner\'s elements stands for.',
     'Judge by meaning and by the element\'s place in the structure (what a flow fills and empties, what a link informs), not by its name alone: learners use their own words.',
-    'An element may stand for several concepts when it plays several roles (one flow out of the waiting customers can be both "serving on arrival" and "catching up"). A concept may be drawn as several elements (kegs on order as two stocks in a row).',
+    'An element may stand for several concepts when it plays several roles (a flow from a cloud straight into the inventory, with no cases on order, can be both "orders placed" and "arrivals"). A concept may be drawn as several elements (cases on order as two stocks in a row).',
     'Map an element by the role it plays even if it is drawn as the wrong kind (a stock drawn as an auxiliary): the rules notice the kind themselves.',
     'An element that stands for no concept is an extra: give a short, neutral comment on it.',
     'You only map. Do not judge whether the diagram is right.',
@@ -30,9 +30,9 @@ const Evaluate = (function () {
     'Reply ONLY with JSON, no markdown fences: {"elements": [{"id": "E1", "concepts": ["C1"], "reason": "<a few words>"}], "extras": [{"id": "E2", "comment": "<one short sentence>"}]}'
   ].join('\n');
   const WORD_SYSTEM = [
-    'You write the feedback slides a beginner sees after their stock-and-flow diagram of a pub supply game has been checked. The verdicts come from fixed rules and are final: never contradict them, add problems, or call something fine that the rules say does not work.',
+    'You write the feedback slides a beginner sees after their stock-and-flow diagram of the retailer in a one-player Beer Game has been checked. The verdicts come from fixed rules and are final: never contradict them, add problems, or call something fine that the rules say does not work.',
     'Voice: warm, encouraging and explanatory, in plain English for a beginner. Praise only what the rules confirm, and name it specifically. Frame each problem as the next thing to understand. Never use the word "wrong". Be honest about how far the learner is.',
-    'Give hints, not answers: do not tell them which link or flow to add. You may use their own game weeks as evidence ("in week 9, 30 customers were waiting").',
+    'Give hints, not answers: do not tell them which link or flow to add. You may use their own game weeks as evidence ("in week 9, 30 cases were on your backlog").',
     'If their game record includes what they wrote at the end of the game, use one sentence of "wrap" to connect it to their diagram: what of their own explanation the diagram already shows, and what it does not show yet, going only by the verdicts.',
     'Reply ONLY with JSON, no markdown fences: {"headline": "<one sentence>", "overall": "<2-4 sentences>", "slides": {"<mechanism id>": "<2-3 sentences: what the game does, where they met it in their own weeks if helpful, ending with the hint question>"}, "wrap": "<1-2 sentences: the single most useful next step>"}'
   ].join('\n');
@@ -134,12 +134,12 @@ const Evaluate = (function () {
       return [r.week, me.asked, me.arrived, me.sent, w ? me.turned : me.owed, me.stock, me.order == null ? '' : me.order,
         sup ? sup.sent : '', sup ? sup.owed : ''].join(',');
     });
-    return 'THE LEARNER\'S GAME (' + (w ? 'word of mouth' : 'the supply game') + ', the learner runs the pub). ' +
+    return 'THE LEARNER\'S GAME (' + (w ? 'word of mouth' : 'the Beer Game') + ', the learner runs the retailer). ' +
       (o.finished ? 'The game is over: ' + g.log.length + ' weeks played.'
-        : 'The game is still being played: ' + (upto + 1) + ' week' + (upto === 0 ? '' : 's') + ' completed so far. The learner has not yet seen how the game ends, nor anything from the distributor or the brewery, which are hidden while they play. Do not guess at what comes next.') +
-      '\nOne line a week:\nweek,customers,delivered to the pub,served,' + (w ? 'turned away' : 'left waiting') + ',cellar at end,pub ordered,wholesaler sent in answer,on back order with the wholesaler\n' +
+        : 'The game is still being played: ' + (upto + 1) + ' week' + (upto === 0 ? '' : 's') + ' completed so far. The learner has not yet seen how the game ends, nor anything from the distributor or the factory, which are hidden while they play. Do not guess at what comes next.') +
+      '\nOne line a week:\nweek,cases customers ordered,delivered to the retailer,shipped to customers,' + (w ? 'turned away' : 'backlog at end') + ',inventory at end,retailer ordered,wholesaler sent in answer,on back order with the wholesaler\n' +
       (rows.length ? rows.join('\n') : '(no week completed yet)') +
-      (o.finished ? '\nLargest order placed by the brewery: ' + Math.max.apply(null, g.log.map(function (r) { return r.pos[3].order || 0; })) +
+      (o.finished ? '\nLargest order placed by the factory: ' + Math.max.apply(null, g.log.map(function (r) { return r.pos[3].order || 0; })) +
         '.\nWhat the learner wrote at the end, before seeing the results: ' + (o.said || '(nothing)') : '');
   }
 

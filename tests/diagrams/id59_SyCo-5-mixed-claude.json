@@ -1,153 +1,96 @@
 {
  "stocks": [
   {
-   "label": "pub customers",
-   "x": 364,
-   "y": 38
-  },
-  {
-   "label": "pub cellar",
-   "x": 647,
-   "y": 344
+   "label": "inventory",
+   "x": 700,
+   "y": 330
   }
  ],
  "auxiliaries": [
   {
-   "label": "arrival plan by week",
-   "x": -10,
-   "y": 340
+   "label": "customer demand",
+   "x": 680,
+   "y": -50
   },
   {
-   "label": "wholesaler provision capacity",
-   "x": 364,
-   "y": 596
+   "label": "order decision",
+   "x": 230,
+   "y": 460
   },
   {
-   "label": "player decision",
-   "x": 151,
-   "y": 435
+   "label": "wholesaler's capacity",
+   "x": 540,
+   "y": 460
   }
  ],
  "clouds": [
   {
    "label": "cloud",
-   "x": 36,
-   "y": 38
+   "x": 80,
+   "y": 330
   },
   {
    "label": "cloud",
-   "x": 876,
-   "y": 31
-  },
-  {
-   "label": "cloud",
-   "x": 993,
-   "y": 342
-  },
-  {
-   "label": "cloud",
-   "x": 107,
-   "y": 348
+   "x": 1010,
+   "y": 330
   }
  ],
  "flows": [
   {
-   "label": "coming in rate",
+   "label": "orders placed",
    "from": "cloud",
-   "to": "pub customers",
+   "to": "inventory",
    "from_xy": [
-    36,
-    38
+    80,
+    330
    ],
    "to_xy": [
-    364,
-    38
+    700,
+    330
    ],
    "valve_xy": [
-    207,
-    42
+    230,
+    330
    ]
   },
   {
-   "label": "serving rate",
-   "from": "pub customers",
+   "label": "shipments",
+   "from": "inventory",
    "to": "cloud",
    "from_xy": [
-    364,
-    38
+    700,
+    330
    ],
    "to_xy": [
-    876,
-    31
+    1010,
+    330
    ],
    "valve_xy": [
-    623,
-    39
-   ]
-  },
-  {
-   "label": "consumption rate",
-   "from": "pub cellar",
-   "to": "cloud",
-   "from_xy": [
-    647,
-    344
-   ],
-   "to_xy": [
-    993,
-    342
-   ],
-   "valve_xy": [
-    867,
-    341
-   ]
-  },
-  {
-   "label": "order rate",
-   "from": "cloud",
-   "to": "pub cellar",
-   "from_xy": [
-    107,
-    348
-   ],
-   "to_xy": [
-    647,
-    344
-   ],
-   "valve_xy": [
-    221,
-    346
+    855,
+    330
    ]
   }
  ],
  "connectors": [
   {
-   "from": "arrival plan by week",
-   "to": "coming in rate"
+   "from": "order decision",
+   "to": "orders placed"
   },
   {
-   "from": "pub customers",
-   "to": "serving rate"
+   "from": "inventory",
+   "to": "shipments"
   },
   {
-   "from": "pub cellar",
-   "to": "serving rate"
+   "from": "wholesaler's capacity",
+   "to": "orders placed"
   },
   {
-   "from": "serving rate",
-   "to": "consumption rate"
+   "from": "shipments",
+   "to": "inventory"
   },
   {
-   "from": "player decision",
-   "to": "order rate"
-  },
-  {
-   "from": "wholesaler provision capacity",
-   "to": "order rate"
-  },
-  {
-   "from": "serving rate",
-   "to": "pub cellar"
+   "from": "customer demand",
+   "to": "shipments"
   }
  ],
  "junctions": []

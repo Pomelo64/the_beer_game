@@ -132,7 +132,7 @@ const Model = (function () {
       '\n\nACCEPTED VARIANTS:\n' + k.variants.map(function (v) { return '- ' + v; }).join('\n');
   }
   /* Only what the learner has seen: completed weeks, and while the game runs nothing
-     from the distributor or brewery, which are hidden from the player. */
+     from the distributor or factory, which are hidden from the player. */
   function gameText() {
     if (!S.game) return 'THE LEARNER\'S GAME: not started yet.';
     return Evaluate.gameRecordText(S.game, { wom: S.mode === 'wom', finished: S.finished, done: S.done, said: S.said });
@@ -145,9 +145,9 @@ const Model = (function () {
   const MAP_SYSTEM = Evaluate.MAP_SYSTEM, WORD_SYSTEM = Evaluate.WORD_SYSTEM;   // the evaluation's prompts live in evaluate.js
   /* The comment on what the learner wrote at the end of the game, before seeing any results. */
   const COMMENT_SYSTEM = [
-    'You are a teaching assistant in a system dynamics course. A learner has just finished a one-player supply game in which they ran a pub. Before seeing any results, they wrote in their own words what made the game hard. You reply to what they wrote.',
+    'You are a teaching assistant in a system dynamics course. A learner has just finished a one-player Beer Game in which they ran the retailer, a store that orders cases of beer from a wholesaler and ships them to customers. Before seeing any results, they wrote in their own words what made the game hard. You reply to what they wrote.',
     'Use only the facts you are given: the summary of their game and their week-by-week record. Never invent numbers or events.',
-    'Write 3 or 4 sentences in plain English, addressed to the learner as "you". First acknowledge, specifically, what their explanation gets right. Then set what it leaves out or misreads against the facts of their own game, citing weeks or numbers. Many players blame the customers; if they do, point out gently how the customers actually behaved. End with one question that invites them to model their pub: what a diagram of the pub would need to show to explain what happened. Do not answer that question.',
+    'Write 3 or 4 sentences in plain English, addressed to the learner as "you". First acknowledge, specifically, what their explanation gets right. Then set what it leaves out or misreads against the facts of their own game, citing weeks or numbers. Many players blame the customers; if they do, point out gently how the customers actually behaved. End with one question that invites them to model their store: what a diagram of the store would need to show to explain what happened. Do not answer that question.',
     'Never use the word "wrong". Do not give the model away: do not list stocks, flows or links. No markdown, headings or lists.'
   ].join('\n');
   const ASK_SYSTEM = [
@@ -325,7 +325,7 @@ const Model = (function () {
       .replace('If I read something wrongly, tell me in <b>Ask about your diagram</b> below: the rest', 'The rest').replace(': if it is, say so below.', '.');
     return '<section class="pv-page pv-cover"><p class="pv-hidden">' + esc(HIDDEN_LINE) + '</p>' +
       '<p class="pv-note">To keep this as a PDF, print this page (Ctrl+P, or ⌘P on a Mac) and choose <b>Save as PDF</b>.</p>' +
-      '<h1>Feedback on your diagram</h1><p class="pv-sub">Beer Game Lab: model your pub</p>' +
+      '<h1>Feedback on your diagram</h1><p class="pv-sub">Beer Game Lab: model your store</p>' +
       '<table class="pv-facts">' + facts.map(function (f) { return '<tr><td>' + esc(f[0]) + '</td><td>' + esc(f[1]) + '</td></tr>'; }).join('') +
       '<tr><td>Made with</td><td><a href="' + REPO + '">Beer Game Lab, github.com/Pomelo64/the_beer_game</a></td></tr></table>' +
       '<h2>Your diagram</h2><div class="sl-pic">' + Picture.svg(r.diagram, { whole: true }) + '</div>' + said + '</section>' +
@@ -433,7 +433,7 @@ const Model = (function () {
     readSettings();
     if (!S.cfg) {
       S.pendingComment = true;
-      sayComment('note', 'Add an AI key under <b>AI settings</b> in the <b>Model your pub</b> tab, and you will get a comment on your explanation here.');
+      sayComment('note', 'Add an AI key under <b>AI settings</b> in the <b>Model your store</b> tab, and you will get a comment on your explanation here.');
       return;
     }
     S.pendingComment = false;
@@ -486,8 +486,8 @@ const Model = (function () {
     if (game !== S.game) return;
     for (let k = S.done + 1; k <= upto; k++) {
       const r = game.log[k], me = r.pos[0], nxt = game.log[k + 1], sup = nxt ? nxt.pos[1] : null;
-      PL.addEvent(S.rec, { kind: 'week', game: S.n, week: r.week, customers: me.asked, delivered: me.arrived, served: me.sent,
-        waiting: me.owed, turned_away: me.turned, sent_back: me.back, cellar: me.stock, ordered: me.order,
+      PL.addEvent(S.rec, { kind: 'week', game: S.n, week: r.week, customer_orders: me.asked, delivered: me.arrived, shipped: me.sent,
+        backlog: me.owed, turned_away: me.turned, sent_back: me.back, inventory: me.stock, ordered: me.order,
         wholesaler_sent: sup ? sup.sent : null, back_order: sup ? sup.owed : null });
       S.done = k;
     }
@@ -503,7 +503,7 @@ const Model = (function () {
   /* The tab is opened. */
   function show() {
     if (!S.loaded) { S.loaded = true; loadCanvas(); askWhy(0, null); $('whyQ').innerHTML = 'Your last move: why? <span class="muted">(optional)</span>'; }
-    $('taskText').textContent = S.key ? S.key.task : 'Draw a stock-and-flow diagram of your pub that explains what happens in your game. Name things in your own words. No equations are needed.';
+    $('taskText').textContent = S.key ? S.key.task : 'Draw a stock-and-flow diagram of your store that explains what happens in your game. Name things in your own words. No equations are needed.';
     $('keyNote').hidden = !(S.key && S.key.status === 'provisional');
     $('noKey').hidden = !!S.key;
     $('markBtn').disabled = !S.key || S.busy;

@@ -1,0 +1,185 @@
+{
+ "stocks": [
+  {
+   "label": "waiting customer orders",
+   "x": 880,
+   "y": 80
+  },
+  {
+   "label": "ordered cases",
+   "x": 380,
+   "y": 330
+  },
+  {
+   "label": "inventory",
+   "x": 700,
+   "y": 330
+  }
+ ],
+ "auxiliaries": [
+  {
+   "label": "customer order schedule",
+   "x": 680,
+   "y": -50
+  },
+  {
+   "label": "order decision",
+   "x": 230,
+   "y": 460
+  },
+  {
+   "label": "wholesaler's capacity",
+   "x": 540,
+   "y": 460
+  },
+  {
+   "label": "delivery delay",
+   "x": 540,
+   "y": 200
+  }
+ ],
+ "clouds": [
+  {
+   "label": "cloud",
+   "x": 480,
+   "y": 80
+  },
+  {
+   "label": "cloud",
+   "x": 80,
+   "y": 330
+  },
+  {
+   "label": "cloud",
+   "x": 1010,
+   "y": 330
+  },
+  {
+   "label": "cloud",
+   "x": 1237,
+   "y": 80
+  }
+ ],
+ "flows": [
+  {
+   "label": "customer order fulfillment rate",
+   "from": "waiting customer orders",
+   "to": "cloud",
+   "from_xy": [
+    880,
+    80
+   ],
+   "to_xy": [
+    1237,
+    80
+   ],
+   "valve_xy": [
+    1059,
+    80
+   ]
+  },
+  {
+   "label": "customer order rate",
+   "from": "cloud",
+   "to": "waiting customer orders",
+   "from_xy": [
+    480,
+    80
+   ],
+   "to_xy": [
+    880,
+    80
+   ],
+   "valve_xy": [
+    680,
+    80
+   ]
+  },
+  {
+   "label": "orders placed",
+   "from": "cloud",
+   "to": "ordered cases",
+   "from_xy": [
+    80,
+    330
+   ],
+   "to_xy": [
+    380,
+    330
+   ],
+   "valve_xy": [
+    230,
+    330
+   ]
+  },
+  {
+   "label": "arrivals",
+   "from": "ordered cases",
+   "to": "inventory",
+   "from_xy": [
+    380,
+    330
+   ],
+   "to_xy": [
+    700,
+    330
+   ],
+   "valve_xy": [
+    540,
+    330
+   ]
+  },
+  {
+   "label": "shipments",
+   "from": "inventory",
+   "to": "cloud",
+   "from_xy": [
+    700,
+    330
+   ],
+   "to_xy": [
+    1010,
+    330
+   ],
+   "valve_xy": [
+    855,
+    330
+   ]
+  }
+ ],
+ "connectors": [
+  {
+   "from": "customer order fulfillment rate",
+   "to": "shipments"
+  },
+  {
+   "from": "inventory",
+   "to": "customer order fulfillment rate"
+  },
+  {
+   "from": "delivery delay",
+   "to": "arrivals"
+  },
+  {
+   "from": "order decision",
+   "to": "orders placed"
+  },
+  {
+   "from": "waiting customer orders",
+   "to": "customer order fulfillment rate"
+  },
+  {
+   "from": "ordered cases",
+   "to": "arrivals"
+  },
+  {
+   "from": "customer order schedule",
+   "to": "customer order rate"
+  },
+  {
+   "from": "wholesaler's capacity",
+   "to": "arrivals"
+  }
+ ],
+ "junctions": []
+}

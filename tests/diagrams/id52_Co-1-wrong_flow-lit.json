@@ -1,0 +1,238 @@
+{
+ "stocks": [
+  {
+   "label": "backlog",
+   "x": 880,
+   "y": 80
+  },
+  {
+   "label": "cases on order",
+   "x": 380,
+   "y": 330
+  },
+  {
+   "label": "inventory",
+   "x": 700,
+   "y": 330
+  },
+  {
+   "label": "total cost",
+   "x": 1520,
+   "y": 560
+  }
+ ],
+ "auxiliaries": [
+  {
+   "label": "customer demand",
+   "x": 680,
+   "y": -50
+  },
+  {
+   "label": "order decision",
+   "x": 230,
+   "y": 460
+  },
+  {
+   "label": "wholesaler's capacity",
+   "x": 540,
+   "y": 460
+  },
+  {
+   "label": "delivery delay",
+   "x": 540,
+   "y": 200
+  },
+  {
+   "label": "holding cost per case",
+   "x": 1200,
+   "y": 710
+  },
+  {
+   "label": "backlog cost per case",
+   "x": 1420,
+   "y": 710
+  }
+ ],
+ "clouds": [
+  {
+   "label": "cloud",
+   "x": 480,
+   "y": 80
+  },
+  {
+   "label": "cloud",
+   "x": 1280,
+   "y": 80
+  },
+  {
+   "label": "cloud",
+   "x": 80,
+   "y": 330
+  },
+  {
+   "label": "cloud",
+   "x": 1010,
+   "y": 330
+  },
+  {
+   "label": "cloud",
+   "x": 1100,
+   "y": 560
+  }
+ ],
+ "flows": [
+  {
+   "label": "incoming orders",
+   "from": "cloud",
+   "to": "backlog",
+   "from_xy": [
+    480,
+    80
+   ],
+   "to_xy": [
+    880,
+    80
+   ],
+   "valve_xy": [
+    680,
+    80
+   ]
+  },
+  {
+   "label": "orders filled",
+   "from": "backlog",
+   "to": "cloud",
+   "from_xy": [
+    880,
+    80
+   ],
+   "to_xy": [
+    1280,
+    80
+   ],
+   "valve_xy": [
+    1080,
+    80
+   ]
+  },
+  {
+   "label": "orders placed",
+   "from": "cloud",
+   "to": "cases on order",
+   "from_xy": [
+    80,
+    330
+   ],
+   "to_xy": [
+    380,
+    330
+   ],
+   "valve_xy": [
+    230,
+    330
+   ]
+  },
+  {
+   "label": "arrivals",
+   "from": "inventory",
+   "to": "cases on order",
+   "from_xy": [
+    700,
+    330
+   ],
+   "to_xy": [
+    380,
+    330
+   ],
+   "valve_xy": [
+    540,
+    330
+   ]
+  },
+  {
+   "label": "shipments",
+   "from": "inventory",
+   "to": "cloud",
+   "from_xy": [
+    700,
+    330
+   ],
+   "to_xy": [
+    1010,
+    330
+   ],
+   "valve_xy": [
+    855,
+    330
+   ]
+  },
+  {
+   "label": "cost per week",
+   "from": "cloud",
+   "to": "total cost",
+   "from_xy": [
+    1100,
+    560
+   ],
+   "to_xy": [
+    1520,
+    560
+   ],
+   "valve_xy": [
+    1310,
+    560
+   ]
+  }
+ ],
+ "connectors": [
+  {
+   "from": "customer demand",
+   "to": "incoming orders"
+  },
+  {
+   "from": "order decision",
+   "to": "orders placed"
+  },
+  {
+   "from": "wholesaler's capacity",
+   "to": "arrivals"
+  },
+  {
+   "from": "cases on order",
+   "to": "arrivals"
+  },
+  {
+   "from": "delivery delay",
+   "to": "arrivals"
+  },
+  {
+   "from": "inventory",
+   "to": "shipments"
+  },
+  {
+   "from": "backlog",
+   "to": "shipments"
+  },
+  {
+   "from": "shipments",
+   "to": "orders filled"
+  },
+  {
+   "from": "inventory",
+   "to": "cost per week"
+  },
+  {
+   "from": "backlog",
+   "to": "cost per week"
+  },
+  {
+   "from": "holding cost per case",
+   "to": "cost per week"
+  },
+  {
+   "from": "backlog cost per case",
+   "to": "cost per week"
+  }
+ ],
+ "junctions": []
+}
