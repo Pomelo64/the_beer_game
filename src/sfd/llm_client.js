@@ -15,7 +15,7 @@
    what a test needs to report and reproduce a call. Callers that read only [0] and [1] are unaffected. */
 const LLM = (function () {
   const PROVIDERS = { anthropic: 'Anthropic (Claude)', openai: 'OpenAI (ChatGPT)', gemini: 'Google (Gemini)' };
-  const DEFAULT_MODELS = { anthropic: 'claude-opus-4-7', openai: 'gpt-4o', gemini: 'gemini-3.5-flash-lite' };
+  const DEFAULT_MODELS = { anthropic: 'claude-opus-5-5', openai: 'gpt-4o', gemini: 'gemini-3.5-flash-lite' };
   const KEY_PLACEHOLDER = { anthropic: 'sk-ant-…', openai: 'sk-…', gemini: 'AIza…' };
   const ANTHROPIC_URL = 'https://api.anthropic.com/v1/messages';
   const OPENAI_URL = 'https://api.openai.com/v1/chat/completions';

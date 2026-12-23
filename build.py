@@ -15,7 +15,7 @@ def canvas_js():
     html = html.replace(old, "{ selector: 'edge[type=\"flowseg\"]', style: {\n        'curve-style': 'straight', /* Beer Game Lab: was 'bezier' */")
     return 'const CANVAS_HTML = ' + json.dumps(html).replace('</', '<\\/') + ';'
 # the version recorded with every evaluation; raise it whenever the evaluation, its prompts or its rules change
-APP_VERSION = '2.3 (2026-12-15)'
+APP_VERSION = '2.3.1 (2026-12-17)'
 version_js = 'const APP_VERSION = ' + json.dumps(APP_VERSION) + ';'
 fonts = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;600&display=swap">'
 page = ('<meta name="claude:viewport-fit-sides" content="cover">\n<title>Beer Game Lab</title>\n' + fonts +
